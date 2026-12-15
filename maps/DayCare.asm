@@ -108,8 +108,8 @@ DayCareManScript_Inside:
 	callasm ApplyTraining
 	writetext TrainingDoneText
 	waitbutton
+	callasm TrainingEvolveCheck ; needs the textbox open; reloads the map view after an evolution
 	closetext
-	callasm TrainingEvolveCheck
 	end
 
 .AtCap:
@@ -138,6 +138,8 @@ DayCareManScript_Inside:
 	end
 
 .TrainingDone:
+	; cancelled the party menu, which leaves a speech textbox drawn
+	closetext
 	end
 
 .ServicesMenuHeader:

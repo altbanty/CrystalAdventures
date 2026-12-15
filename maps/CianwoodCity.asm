@@ -71,6 +71,7 @@ CianwoodCitySuicuneAndEusine:
 	playmusic MUSIC_MYSTICALMAN_ENCOUNTER
 	appear CIANWOODCITY_EUSINE
 	applymovement CIANWOODCITY_EUSINE, CianwoodCityEusineApproachMovement
+	callasm LoadLegendaryBeastName
 	opentext
 	writetext EusineSuicuneText
 	waitbutton
@@ -86,6 +87,7 @@ CianwoodCitySuicuneAndEusine:
 	dontrestartmapmusic
 	reloadmapafterbattle
 	playmusic MUSIC_MYSTICALMAN_ENCOUNTER
+	callasm LoadLegendaryBeastName ; the battle clobbers the string buffer
 	opentext
 	writetext EusineAfterText
 	waitbutton
@@ -100,38 +102,22 @@ CianwoodCitySuicuneAndEusine:
 	end
 
 CianwoodCityChucksWife:
+; Hands over FLY on the first talk; no badge or GYM win needed.
 	faceplayer
 	opentext
 	checkevent EVENT_GOT_HM02_FLY
 	iftrue .GotFly
-	writetext ChucksWifeEasierToFlyText
-	promptbutton
-	checkevent EVENT_BEAT_CHUCK
-	iftrue .BeatChuck
-	writetext ChucksWifeBeatChuckText
-	waitbutton
-	closetext
-	end
-
-.BeatChuck:
-	writetext ChucksWifeGiveHMText
+	writetext ChucksWifeGiveFlyText
 	promptbutton
 	verbosegiveitem HM_FLY
 	iffalse .Done
 	setevent EVENT_GOT_HM02_FLY
-	writetext ChucksWifeFlySpeechText
-	promptbutton
-.GotFly:
-	checkevent EVENT_GYM_PAIR_5_SWAPPED
-	iftrue .HusbandAway
-	writetext ChucksWifeChubbyText
-	waitbutton
 .Done:
 	closetext
 	end
 
-.HusbandAway:
-	writetext ChucksWifeHusbandAwayText
+.GotFly:
+	writetext ChucksWifeSwimMoreText
 	waitbutton
 	closetext
 	end
@@ -214,70 +200,21 @@ CianwoodCityEusineDepartMovement:
 	step DOWN
 	step_end
 
-ChucksWifeEasierToFlyText:
-	text "You crossed the"
-	line "sea to get here?"
+ChucksWifeGiveFlyText:
+	text "Wow, you swam all"
+	line "the way here?"
 
-	para "That must have"
-	line "been hard."
-
-	para "It would be much"
-	line "easier if your"
-
-	para "#MON knew how"
-	line "to FLY…"
+	para "You poor thing,"
+	line "try using FLY"
+	cont "instead."
 	done
 
-ChucksWifeBeatChuckText:
-	text "But you can't use"
-	line "FLY without this"
-	cont "city's GYM BADGE."
+ChucksWifeSwimMoreText:
+	text "I wish my husband"
+	line "would swim more."
 
-	para "If you beat the"
-	line "GYM LEADER here,"
-	cont "come see me."
-
-	para "I'll have a nice"
-	line "gift for you."
-	done
-
-ChucksWifeGiveHMText:
-	text "That's CIANWOOD's"
-	line "GYM BADGE!"
-
-	para "Then you should"
-	line "take this HM."
-	done
-
-ChucksWifeFlySpeechText:
-	text "Teach FLY to your"
-	line "#MON."
-
-	para "You will be able"
-	line "to FLY instantly"
-
-	para "to anywhere you "
-	line "have visited."
-	done
-
-ChucksWifeChubbyText:
-	text "My husband lost to"
-	line "you, so he needs"
-	cont "to train harder."
-
-	para "That's good, since"
-	line "he was getting a"
-	cont "little chubby."
-	done
-
-ChucksWifeHusbandAwayText:
-	text "My husband is off"
-	line "running FUCHSIA's"
-	cont "GYM on exchange."
-
-	para "I hope JANINE"
-	line "didn't go easy"
-	cont "on you!"
+	para "He needs to lose"
+	line "some weight."
 	done
 
 CianwoodCityYoungsterText:
@@ -332,16 +269,22 @@ EusineSuicuneText:
 	line "<PLAYER>."
 
 	para "Wasn't that"
-	line "SUICUNE just now?"
+	line "@"
+	text_ram wStringBuffer3
+	text " just now?"
 
 	para "I only caught a"
 	line "quick glimpse, but"
 
 	para "I thought I saw"
-	line "SUICUNE running on"
+	line "@"
+	text_ram wStringBuffer3
+	text " running on"
 	cont "the waves."
 
-	para "SUICUNE is beau-"
+	para "@"
+	text_ram wStringBuffer3
+	text " is beau-"
 	line "tiful and grand."
 
 	para "And it races"
@@ -353,13 +296,17 @@ EusineSuicuneText:
 	para "It's wonderful…"
 
 	para "I want to see"
-	line "SUICUNE up close…"
+	line "@"
+	text_ram wStringBuffer3
+	text " up close…"
 
 	para "I've decided."
 
 	para "I'll battle you as"
 	line "a trainer to earn"
-	cont "SUICUNE's respect!"
+	cont "@"
+	text_ram wStringBuffer3
+	text "'s respect!"
 
 	para "Come on, <PLAYER>."
 	line "Let's battle now!"
@@ -381,7 +328,9 @@ EusineAfterText:
 
 	para "I'm going to keep"
 	line "searching for"
-	cont "SUICUNE."
+	cont "@"
+	text_ram wStringBuffer3
+	text "."
 
 	para "I'm sure we'll see"
 	line "each other again."

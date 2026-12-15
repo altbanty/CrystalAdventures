@@ -245,7 +245,18 @@ ApplyTraining::
 
 TrainingEvolveCheck::
 ; Run the standard evolution ceremony for the trained mon, if due.
+; Called with the script's textbox still open (font and frame loaded).
+; The ceremony draws over the whole screen and overwrites tileset and
+; sprite graphics, so bracket it like OverworldHatchEgg does and reload
+; the map view afterwards if it actually ran.
+	call LoadStandardMenuHeader
+	call DisableSpriteUpdates
 	xor a
 	ld [wForceEvolution], a
 	farcall EvolvePokemon
-	ret
+	ld a, [wMonTriedToEvolve]
+	and a
+	jp nz, ExitAllMenus
+	; nothing evolved: the screen was never touched
+	call ExitMenu
+	jp EnableSpriteUpdates

@@ -690,10 +690,10 @@ OakSpeech:
 	hlcoord 6, 4
 	call PrepMonFrontpic
 
-	; Set shiny DVs for Ho-oh (Attack=10, Defense=10, Speed=10, Special=10)
-	ld a, $AA ; Attack=A, Defense=A in upper/lower nibbles
+	; Shiny Ho-Oh: use the forced-shiny DVs, which satisfy the DV-sum rule
+	ld a, ATKDEFDV_SHINY
 	ld [wTempMonDVs], a
-	ld a, $AA ; Speed=A, Special=A in upper/lower nibbles
+	ld a, SPDSPCDV_SHINY
 	ld [wTempMonDVs + 1], a
 
 	ld b, SCGB_TRAINER_OR_MON_FRONTPIC_PALS

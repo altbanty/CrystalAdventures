@@ -204,6 +204,16 @@ KRIS EQU __trainer_class__
 	const JED
 	const MARC
 	const RICH
+	const JED_V1
+	const JED_V2
+	const MITCH_V1
+	const MITCH_V2
+	const ROSS_V1
+	const ROSS_V2
+	const MARC_V1
+	const MARC_V2
+	const RICH_V1
+	const RICH_V2
 
 	trainerclass ERIKA ; 15
 	const ERIKA1
@@ -238,6 +248,14 @@ KRIS EQU __trainer_class__
 	const SAMUEL_V2
 	const IAN_V1
 	const IAN_V2
+	const JASON_V1
+	const JASON_V2
+	const OWEN_V1
+	const OWEN_V2
+	const JIMMY_V1
+	const JIMMY_V2
+	const WARREN_V1
+	const WARREN_V2
 
 	trainerclass SCHOOLBOY ; 17
 	const JACK1
@@ -270,6 +288,24 @@ KRIS EQU __trainer_class__
 	const ALAN1_V2
 	const CHAD1_V1
 	const CHAD1_V2
+	const NATE_V1
+	const NATE_V2
+	const RICKY_V1
+	const RICKY_V2
+	const DANNY_V1
+	const DANNY_V2
+	const BILLY_V1
+	const BILLY_V2
+	const JOHNNY_V1
+	const JOHNNY_V2
+	const KIPP_V1
+	const KIPP_V2
+	const TOMMY_V1
+	const TOMMY_V2
+	const DUDLEY_V1
+	const DUDLEY_V2
+	const JOE_V1
+	const JOE_V2
 
 	trainerclass BIRD_KEEPER ; 18
 	const ROD
@@ -303,6 +339,24 @@ KRIS EQU __trainer_class__
 	const DENIS_V2
 	const VANCE1_V1
 	const VANCE1_V2
+	const ABE_V1
+	const ABE_V2
+	const ROD_V1
+	const ROD_V2
+	const JOSE1_V1
+	const JOSE1_V2
+	const BRET_V1
+	const BRET_V2
+	const PERRY_V1
+	const PERRY_V2
+	const ROY_V1
+	const ROY_V2
+	const BOB_V1
+	const BOB_V2
+	const BORIS_V1
+	const BORIS_V2
+	const HANK_V1
+	const HANK_V2
 
 	trainerclass LASS ; 19
 	const CARRIE
@@ -332,6 +386,18 @@ KRIS EQU __trainer_class__
 	const DANA1_V2
 	const CONNIE1_V1
 	const CONNIE1_V2
+	const MICHELLE_V1
+	const MICHELLE_V2
+	const ALICE_V1
+	const ALICE_V2
+	const LINDA_V1
+	const LINDA_V2
+	const ELLEN_V1
+	const ELLEN_V2
+	const LAURA_V1
+	const LAURA_V2
+	const SHANNON_V1
+	const SHANNON_V2
 
 	trainerclass JANINE ; 1a
 	const JANINE1  ; Fuchsia variant A (original)
@@ -376,6 +442,26 @@ KRIS EQU __trainer_class__
 	const ALLEN_V2
 	const RYAN_V1
 	const RYAN_V2
+	const MIKE_V1
+	const MIKE_V2
+	const PAUL_V1
+	const PAUL_V2
+	const CODY_V1
+	const CODY_V2
+	const DARIN_V1
+	const DARIN_V2
+	const GAVEN1_V1
+	const GAVEN1_V2
+	const JAKE_V1
+	const JAKE_V2
+	const BLAKE_V1
+	const BLAKE_V2
+	const BRIAN_V1
+	const BRIAN_V2
+	const SEAN_V1
+	const SEAN_V2
+	const KEVIN_V1
+	const KEVIN_V2
 
 	trainerclass COOLTRAINERF ; 1c
 	const GWEN
@@ -411,6 +497,28 @@ KRIS EQU __trainer_class__
 	const EMMA_V2
 	const LOIS_V1
 	const LOIS_V2
+	const LOLA_V1
+	const LOLA_V2
+	const FRAN_V1
+	const FRAN_V2
+	const CARA_V1
+	const CARA_V2
+	const CYBIL_V1
+	const CYBIL_V2
+	const KELLY_V1
+	const KELLY_V2
+	const BETH1_V1
+	const BETH1_V2
+	const JOYCE_V1
+	const JOYCE_V2
+	const MEGAN_V1
+	const MEGAN_V2
+	const REENA1_V1
+	const REENA1_V2
+	const CAROL_V1
+	const CAROL_V2
+	const QUINN_V1
+	const QUINN_V2
 
 	trainerclass BEAUTY ; 1d
 	const VICTORIA
@@ -438,6 +546,10 @@ KRIS EQU __trainer_class__
 	const VALERIE_V2
 	const OLIVIA_V1
 	const OLIVIA_V2
+	const CASSIE_V1
+	const CASSIE_V2
+	const JULIA_V1
+	const JULIA_V2
 
 	trainerclass POKEMANIAC ; 1e
 	const LARRY
@@ -477,6 +589,8 @@ KRIS EQU __trainer_class__
 	const MILLER_V2
 	const ZACH_V1
 	const ZACH_V2
+	const ETHAN_V1
+	const ETHAN_V2
 
 	trainerclass GRUNTM ; 1f
 	const GRUNTM_1
@@ -510,6 +624,56 @@ KRIS EQU __trainer_class__
 	const GRUNTM_29
 	const GRUNTM_30 ; unused
 	const GRUNTM_31
+	const GRUNTM_29_V1
+	const GRUNTM_29_V2
+	const GRUNTM_1_V1
+	const GRUNTM_1_V2
+	const GRUNTM_2_V1
+	const GRUNTM_2_V2
+	const GRUNTM_16_V1
+	const GRUNTM_16_V2
+	const GRUNTM_20_V1
+	const GRUNTM_20_V2
+	const GRUNTM_21_V1
+	const GRUNTM_21_V2
+	const GRUNTM_17_V1
+	const GRUNTM_17_V2
+	const GRUNTM_18_V1
+	const GRUNTM_18_V2
+	const GRUNTM_19_V1
+	const GRUNTM_19_V2
+	const GRUNTM_28_V1
+	const GRUNTM_28_V2
+	const GRUNTM_3_V1
+	const GRUNTM_3_V2
+	const GRUNTM_4_V1
+	const GRUNTM_4_V2
+	const GRUNTM_5_V1
+	const GRUNTM_5_V2
+	const GRUNTM_6_V1
+	const GRUNTM_6_V2
+	const GRUNTM_7_V1
+	const GRUNTM_7_V2
+	const GRUNTM_8_V1
+	const GRUNTM_8_V2
+	const GRUNTM_9_V1
+	const GRUNTM_9_V2
+	const GRUNTM_10_V1
+	const GRUNTM_10_V2
+	const GRUNTM_11_V1
+	const GRUNTM_11_V2
+	const GRUNTM_13_V1
+	const GRUNTM_13_V2
+	const GRUNTM_25_V1
+	const GRUNTM_25_V2
+	const GRUNTM_14_V1
+	const GRUNTM_14_V2
+	const GRUNTM_15_V1
+	const GRUNTM_15_V2
+	const GRUNTM_24_V1
+	const GRUNTM_24_V2
+	const GRUNTM_31_V1
+	const GRUNTM_31_V2
 
 	trainerclass GENTLEMAN ; 20
 	const PRESTON
@@ -521,6 +685,10 @@ KRIS EQU __trainer_class__
 	const PRESTON_V2
 	const ALFRED_V1
 	const ALFRED_V2
+	const EDWARD_V1
+	const EDWARD_V2
+	const GREGORY_V1
+	const GREGORY_V2
 
 	trainerclass SKIER ; 21
 	const ROXANNE
@@ -534,6 +702,12 @@ KRIS EQU __trainer_class__
 	const COLETTE
 	const HILLARY
 	const SHIRLEY
+	const SHIRLEY_V1
+	const SHIRLEY_V2
+	const COLETTE_V1
+	const COLETTE_V2
+	const HILLARY_V1
+	const HILLARY_V2
 
 	trainerclass SABRINA ; 23
 	const SABRINA1  ; Saffron variant A (original)
@@ -583,6 +757,14 @@ KRIS EQU __trainer_class__
 	const ARNIE1_V2
 	const WAYNE_V1
 	const WAYNE_V2
+	const KEN_V1
+	const KEN_V2
+	const DOUG_V1
+	const DOUG_V2
+	const ED_V1
+	const ED_V2
+	const ROB_V1
+	const ROB_V2
 
 	trainerclass FISHER ; 25
 	const JUSTIN
@@ -628,6 +810,20 @@ KRIS EQU __trainer_class__
 	const WILTON1_V2
 	const EDGAR_V1
 	const EDGAR_V2
+	const SCOTT_V1
+	const SCOTT_V2
+	const JONAH_V1
+	const JONAH_V2
+	const BARNEY_V1
+	const BARNEY_V2
+	const KYLE_V1
+	const KYLE_V2
+	const MARTIN_V1
+	const MARTIN_V2
+	const STEPHEN_V1
+	const STEPHEN_V2
+	const ARNOLD_V1
+	const ARNOLD_V2
 
 	trainerclass SWIMMERM ; 26
 	const HAROLD
@@ -665,6 +861,18 @@ KRIS EQU __trainer_class__
 	const KIRK_V2
 	const MATHEW_V1
 	const MATHEW_V2
+	const PARKER_V1
+	const PARKER_V2
+	const HAROLD_V1
+	const HAROLD_V2
+	const JEROME_V1
+	const JEROME_V2
+	const TUCKER_V1
+	const TUCKER_V2
+	const CAMERON_V1
+	const CAMERON_V2
+	const SETH_V1
+	const SETH_V2
 
 	trainerclass SWIMMERF ; 27
 	const ELAINE
@@ -700,6 +908,18 @@ KRIS EQU __trainer_class__
 	const KARA_V2
 	const WENDY_V1
 	const WENDY_V2
+	const BRIANA_V1
+	const BRIANA_V2
+	const DIANA_V1
+	const DIANA_V2
+	const DAWN_V1
+	const DAWN_V2
+	const LORI_V1
+	const LORI_V2
+	const NICOLE_V1
+	const NICOLE_V2
+	const NIKKI_V1
+	const NIKKI_V2
 
 	trainerclass SAILOR ; 28
 	const EUGENE
@@ -727,6 +947,14 @@ KRIS EQU __trainer_class__
 	const ERNEST_V2
 	const HARRY_V1
 	const HARRY_V2
+	const GARRETT_V1
+	const GARRETT_V2
+	const JEFF_V1
+	const JEFF_V2
+	const KENNETH_V1
+	const KENNETH_V2
+	const STANLY_V1
+	const STANLY_V2
 
 	trainerclass SUPER_NERD ; 29
 	const STAN
@@ -751,6 +979,16 @@ KRIS EQU __trainer_class__
 	const MARKUS_V2
 	const HUGH_V1
 	const HUGH_V2
+	const STAN_V1
+	const STAN_V2
+	const SHAWN_V1
+	const SHAWN_V2
+	const PAT_V1
+	const PAT_V2
+	const SAM_V1
+	const SAM_V2
+	const TOM_V1
+	const TOM_V2
 
 	trainerclass RIVAL2 ; 2a
 	; encounter 6 (Mt. Moon) - 8 variants
@@ -775,6 +1013,10 @@ KRIS EQU __trainer_class__
 	trainerclass GUITARIST ; 2b
 	const CLYDE
 	const VINCENT
+	const CLYDE_V1
+	const CLYDE_V2
+	const VINCENT_V1
+	const VINCENT_V2
 
 	trainerclass HIKER ; 2c
 	const ANTHONY1
@@ -817,6 +1059,20 @@ KRIS EQU __trainer_class__
 	const MICHAEL_V2
 	const TIMOTHY_V1
 	const TIMOTHY_V2
+	const PARRY1_V1
+	const PARRY1_V2
+	const BAILEY_V1
+	const BAILEY_V2
+	const NOLAND_V1
+	const NOLAND_V2
+	const JIM_V1
+	const JIM_V2
+	const KENNY_V1
+	const KENNY_V2
+	const SIDNEY_V1
+	const SIDNEY_V2
+	const TIM_V1
+	const TIM_V2
 
 	trainerclass BIKER ; 2d
 	const BIKER_BENNY ; unused
@@ -828,6 +1084,20 @@ KRIS EQU __trainer_class__
 	const RILEY
 	const JOEL
 	const GLENN
+	const CHARLES_V1
+	const CHARLES_V2
+	const GLENN_V1
+	const GLENN_V2
+	const JOEL_V1
+	const JOEL_V2
+	const RILEY_V1
+	const RILEY_V2
+	const DWAYNE_V1
+	const DWAYNE_V2
+	const HARRIS_V1
+	const HARRIS_V2
+	const ZEKE_V1
+	const ZEKE_V2
 
 	trainerclass BLAINE ; 2e
 	const BLAINE1  ; Seafoam variant A (original)
@@ -851,6 +1121,8 @@ KRIS EQU __trainer_class__
 	const DUNCAN_V2
 	const EDDIE_V1
 	const EDDIE_V2
+	const COREY_V1
+	const COREY_V2
 
 	trainerclass FIREBREATHER ; 30
 	const OTIS
@@ -867,6 +1139,12 @@ KRIS EQU __trainer_class__
 	const WALT_V2
 	const RAY_V1
 	const RAY_V2
+	const LYLE_V1
+	const LYLE_V2
+	const BURT_V1
+	const BURT_V2
+	const OTIS_V1
+	const OTIS_V2
 
 	trainerclass JUGGLER ; 31
 	const IRWIN1
@@ -877,6 +1155,10 @@ KRIS EQU __trainer_class__
 	const IRWIN4 ; unused
 	const IRWIN1_V1
 	const IRWIN1_V2
+	const FRITZ_V1
+	const FRITZ_V2
+	const HORTON_V1
+	const HORTON_V2
 
 	trainerclass BLACKBELT_T ; 32
 	const KENJI1 ; unused
@@ -898,12 +1180,20 @@ KRIS EQU __trainer_class__
 	const LUNG_V2
 	const KENJI3_V1
 	const KENJI3_V2
+	const KIYO_V1
+	const KIYO_V2
+	const WAI_V1
+	const WAI_V2
 
 	trainerclass EXECUTIVEM ; 33
 	const EXECUTIVEM_1
 	const EXECUTIVEM_2
 	const EXECUTIVEM_3
 	const EXECUTIVEM_4
+	const EXECUTIVEM_2_V1
+	const EXECUTIVEM_2_V2
+	const EXECUTIVEM_3_V1
+	const EXECUTIVEM_3_V2
 
 	trainerclass PSYCHIC_T ; 34
 	const NATHAN
@@ -926,6 +1216,22 @@ KRIS EQU __trainer_class__
 	const MARK_V2
 	const PHIL_V1
 	const PHIL_V2
+	const NATHAN_V1
+	const NATHAN_V2
+	const RICHARD_V1
+	const RICHARD_V2
+	const GILBERT_V1
+	const GILBERT_V2
+	const RODNEY_V1
+	const RODNEY_V2
+	const FRANKLIN_V1
+	const FRANKLIN_V2
+	const JARED_V1
+	const JARED_V2
+	const FIDEL_V1
+	const FIDEL_V2
+	const HERMAN_V1
+	const HERMAN_V2
 
 	trainerclass PICNICKER ; 35
 	const LIZ1
@@ -966,6 +1272,22 @@ KRIS EQU __trainer_class__
 	const TIFFANY1_V2
 	const ERIN1_V1
 	const ERIN1_V2
+	const DEBRA_V1
+	const DEBRA_V2
+	const TANYA_V1
+	const TANYA_V2
+	const CINDY_V1
+	const CINDY_V2
+	const HOPE_V1
+	const HOPE_V2
+	const SHARON_V1
+	const SHARON_V2
+	const EDNA_V1
+	const EDNA_V2
+	const HEIDI_V1
+	const HEIDI_V2
+	const TIFFANY3_V1
+	const TIFFANY3_V2
 
 	trainerclass CAMPER ; 36
 	const ROLAND
@@ -1004,10 +1326,24 @@ KRIS EQU __trainer_class__
 	const TED_V2
 	const QUENTIN_V1
 	const QUENTIN_V2
+	const BARRY_V1
+	const BARRY_V2
+	const JERRY_V1
+	const JERRY_V2
+	const LLOYD_V1
+	const LLOYD_V2
+	const DEAN_V1
+	const DEAN_V2
+	const SID_V1
+	const SID_V2
 
 	trainerclass EXECUTIVEF ; 37
 	const EXECUTIVEF_1
 	const EXECUTIVEF_2
+	const EXECUTIVEF_2_V1
+	const EXECUTIVEF_2_V2
+	const EXECUTIVEF_1_V1
+	const EXECUTIVEF_1_V2
 
 	trainerclass SAGE ; 38
 	const CHOW
@@ -1040,6 +1376,12 @@ KRIS EQU __trainer_class__
 	const JEFFREY_V2
 	const PING_V1
 	const PING_V2
+	const GAKU_V1
+	const GAKU_V2
+	const MASA_V1
+	const MASA_V2
+	const KOJI_V1
+	const KOJI_V2
 
 	trainerclass MEDIUM ; 39
 	const MARTHA
@@ -1053,6 +1395,10 @@ KRIS EQU __trainer_class__
 	const MARTHA_V2
 	const GRACE_V1
 	const GRACE_V2
+	const DORIS_V1
+	const DORIS_V2
+	const REBECCA_V1
+	const REBECCA_V2
 
 	trainerclass BOARDER ; 3a
 	const RONALD
@@ -1086,6 +1432,24 @@ KRIS EQU __trainer_class__
 	const DEREK1_V2
 	const BRANDON_V1
 	const BRANDON_V2
+	const COLIN_V1
+	const COLIN_V2
+	const JEREMY_V1
+	const JEREMY_V2
+	const ROBERT_V1
+	const ROBERT_V2
+	const ALEX_V1
+	const ALEX_V2
+	const JOSHUA_V1
+	const JOSHUA_V2
+	const CARTER_V1
+	const CARTER_V2
+	const TREVOR_V1
+	const TREVOR_V2
+	const ALLAN_V1
+	const ALLAN_V2
+	const REX_V1
+	const REX_V2
 
 	trainerclass KIMONO_GIRL ; 3c
 	const NAOKO_UNUSED ; unused
@@ -1094,6 +1458,16 @@ KRIS EQU __trainer_class__
 	const ZUKI
 	const KUNI
 	const MIKI
+	const KUNI_V1
+	const KUNI_V2
+	const MIKI_V1
+	const MIKI_V2
+	const NAOKO_V1
+	const NAOKO_V2
+	const SAYO_V1
+	const SAYO_V2
+	const ZUKI_V1
+	const ZUKI_V2
 
 	trainerclass TWINS ; 3d
 	const AMYANDMAY1
@@ -1110,6 +1484,12 @@ KRIS EQU __trainer_class__
 	const AMYANDMAY1_V2
 	const ANNANDANNE1_V1
 	const ANNANDANNE1_V2
+	const LEAANDPIA1_V1
+	const LEAANDPIA1_V2
+	const MEGANDPEG1_V1
+	const MEGANDPEG1_V2
+	const JOANDZOE1_V1
+	const JOANDZOE1_V2
 
 	trainerclass POKEFANF ; 3e
 	const BEVERLY1
@@ -1122,6 +1502,10 @@ KRIS EQU __trainer_class__
 	const BEVERLY1_V2
 	const RUTH_V1
 	const RUTH_V2
+	const JAIME_V1
+	const JAIME_V2
+	const GEORGIA_V1
+	const GEORGIA_V2
 
 	trainerclass RED ; 3f
 	const RED1
@@ -1138,6 +1522,10 @@ KRIS EQU __trainer_class__
 	trainerclass OFFICER ; 41
 	const KEITH
 	const DIRK
+	const KEITH_V1
+	const KEITH_V2
+	const DIRK_V1
+	const DIRK_V2
 
 	trainerclass GRUNTF ; 42
 	const GRUNTF_1
@@ -1145,15 +1533,32 @@ KRIS EQU __trainer_class__
 	const GRUNTF_3
 	const GRUNTF_4
 	const GRUNTF_5
+	const GRUNTF_1_V1
+	const GRUNTF_1_V2
+	const GRUNTF_5_V1
+	const GRUNTF_5_V2
+	const GRUNTF_2_V1
+	const GRUNTF_2_V2
+	const GRUNTF_4_V1
+	const GRUNTF_4_V2
+	const GRUNTF_3_V1
+	const GRUNTF_3_V2
 
 	trainerclass MYSTICALMAN ; 43
 	const EUSINE
+	const EUSINE_V1
+	const EUSINE_V2
 	
 	trainerclass BOSS
 	const GIOVANNI
 
 	trainerclass ROCKET_LEADER
-	const ARCHER
+	const ARCHER  ; Radio Tower
+	const ARCHER2 ; Mahogany hideout
+	const ARCHER2_V1
+	const ARCHER2_V2
+	const ARCHER_V1
+	const ARCHER_V2
 
 	trainerclass PKMNTRAINERF
 	const WEEBRA

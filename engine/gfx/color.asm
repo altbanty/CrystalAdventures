@@ -1,7 +1,5 @@
 INCLUDE "engine/gfx/sgb_layouts.asm"
 
-SHINY_DV_SUM_THRESHOLD EQU 55
-
 CheckShininess:
 ; Check if a mon is shiny by DVs at bc.
 ; Shiny if ATK + DEF + SPD + SPC + HP >= SHINY_DV_SUM_THRESHOLD.

@@ -97,7 +97,7 @@ EcruteakGymMortyScript:
 	setflag ENGINE_FOGBADGE
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .DontUpdateBadge
-	loadmem wLevelCap, 31 ; update level cap for hard mode
+	callasm SetLadderLevelCap ; 30, or more if cap events were already done
 .DontUpdateBadge
 	readvar VAR_BADGES
 	scall EcruteakGymActivateRockets
@@ -347,11 +347,9 @@ Text_ReceivedFogBadge:
 	done
 
 MortyText_FogBadgeSpeech:
-	text "FOGBADGE lets"
-	line "#MON that know"
-
-	para "SURF use that"
-	line "move anytime."
+	text "FOGBADGE makes"
+	line "GHOST-type moves"
+	cont "a little stronger."
 
 	para "I want you to have"
 	line "this too."

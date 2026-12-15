@@ -10,6 +10,9 @@ OddEggProbabilities:
 	table_width 2, OddEggProbabilities
 prob_total = 0
 ; Near-uniform species odds (8-10% each); total shiny rate stays at 25%.
+; Each species: first entry = normal slot, second = shiny slot. _GiveOddEgg
+; rerolls random DVs to match the slot and sets level ODD_EGG_LEVEL, so the
+; DVs, Exp, level and stats below are placeholders.
 ; Pichu
 	prob 7
 	prob 3

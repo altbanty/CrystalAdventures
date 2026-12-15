@@ -312,8 +312,9 @@ JohtoGrassWildMons:
 
 	def_grass_wildmons BURNED_TOWER_B1F
 	db 6 percent, 6 percent, 6 percent ; encounter rates: morn/day/nite
+	; same table at every time of day
 	; morn
-	db 21, MURKROW
+	db 21, MAGMAR
 	db 20, KOFFING
 	db 19, KOFFING
 	db 19, MISDREAVUS
@@ -321,18 +322,18 @@ JohtoGrassWildMons:
 	db 21, HOUNDOUR
 	db 21, HOUNDOUR
 	; day
-	db 21, MURKROW
+	db 21, MAGMAR
 	db 20, KOFFING
 	db 19, KOFFING
 	db 19, MISDREAVUS
 	db 19, GASTLY
 	db 21, HOUNDOUR
-	db 20, HOUNDOUR
+	db 21, HOUNDOUR
 	; nite
-	db 21, MURKROW
+	db 21, MAGMAR
 	db 20, KOFFING
 	db 19, KOFFING
-	db 19, GASTLY
+	db 19, MISDREAVUS
 	db 19, GASTLY
 	db 21, HOUNDOUR
 	db 21, HOUNDOUR
@@ -564,22 +565,22 @@ JohtoGrassWildMons:
 
 	def_grass_wildmons ILEX_FOREST
 	db 4 percent, 4 percent, 4 percent ; encounter rates: morn/day/nite
-	; morn
-	db 9,  METAPOD
-	db 9,  KAKUNA
+	; morn (Butterfree 40%, Beedrill 35%)
+	db 12, BUTTERFREE
+	db 12, BEEDRILL
 	db 12, PARAS
 	db 12, BUTTERFREE
 	db 13, CHIKORITA
-	db 13, BUTTERFREE
-	db 14, BEEDRILL
-	; day
-	db 9,  METAPOD
-	db 9,  KAKUNA
-	db 13, PARAS
-	db 13, BUTTERFREE
-	db 13, CHIKORITA
 	db 13, BEEDRILL
 	db 14, BEEDRILL
+	; day (Beedrill 40%, Butterfree 35%)
+	db 12, BUTTERFREE
+	db 12, BEEDRILL
+	db 13, PARAS
+	db 13, BEEDRILL
+	db 13, CHIKORITA
+	db 13, BUTTERFREE
+	db 14, BUTTERFREE
 	; nite
 	db 12, PARAS
 	db 12, VENONAT

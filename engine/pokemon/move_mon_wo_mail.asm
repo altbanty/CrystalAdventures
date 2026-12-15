@@ -32,9 +32,7 @@ InsertPokemonIntoBox:
 	ld de, wTempMonPP
 	ld bc, NUM_MOVES
 	call CopyBytes
-	ld a, [wCurPartyMon]
-	ld b, a
-	farcall RestorePPOfDepositedPokemon
+	; Mons keep their current PP when stored (no free PP healing)
 	jp CloseSRAM
 
 InsertPokemonIntoParty:

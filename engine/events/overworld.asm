@@ -345,9 +345,7 @@ SurfFunction:
 	dw .AlreadySurfing
 
 .TrySurf:
-	ld de, ENGINE_FOGBADGE
-	call CheckBadge
-	jr c, .nofogbadge
+; Surf (no badge requirement)
 	ld hl, wBikeFlags
 	bit BIKEFLAGS_ALWAYS_ON_BIKE_F, [hl]
 	jr nz, .cannotsurf
@@ -365,9 +363,6 @@ SurfFunction:
 	farcall CheckFacingObject
 	jr c, .cannotsurf
 	ld a, $1
-	ret
-.nofogbadge
-	ld a, $80
 	ret
 .alreadyfail
 	ld a, $3
@@ -500,10 +495,7 @@ TrySurfOW::
 	call CheckDirection
 	jr c, .quit
 
-	ld de, ENGINE_FOGBADGE
-	call CheckEngineFlag
-	jr c, .quit
-
+	; no badge requirement
 	ld d, SURF
 	call CheckPartyMove
 	jr c, .quit
@@ -555,10 +547,7 @@ FlyFunction:
  	dw .FailFly
 
 .TryFly:
-; Fly
-	ld de, ENGINE_STORMBADGE
-	call CheckBadge
-	jr c, .nostormbadge
+; Fly (no badge requirement)
 	call GetMapEnvironment
 	call CheckOutdoorMap
 	jr z, .outdoors
@@ -579,10 +568,6 @@ FlyFunction:
 	ld [wDefaultSpawnpoint], a
 	call CloseWindow
 	ld a, $1
-	ret
-
-.nostormbadge
-	ld a, $82
 	ret
 
 .indoors
@@ -963,10 +948,7 @@ StrengthFunction:
 	ret
 
 .TryStrength:
-; Strength
-	ld de, ENGINE_PLAINBADGE
-	call CheckBadge
-	jr c, .Failed
+; Strength (no badge requirement)
 	jr .UseStrength
 
 .AlreadyUsingStrength: ; unreferenced
@@ -978,10 +960,6 @@ StrengthFunction:
 .AlreadyUsingStrengthText:
 	text_far _AlreadyUsingStrengthText
 	text_end
-
-.Failed:
-	ld a, $80
-	ret
 
 .UseStrength:
 	ld hl, Script_StrengthFromMenu
@@ -1061,10 +1039,7 @@ TryStrengthOW:
 	call CheckPartyMove
 	jr c, .nope
 
-	ld de, ENGINE_PLAINBADGE
-	call CheckEngineFlag
-	jr c, .nope
-
+	; no badge requirement
 	ld hl, wBikeFlags
 	bit BIKEFLAGS_STRENGTH_ACTIVE_F, [hl]
 	jr z, .already_using
@@ -1656,9 +1631,10 @@ InitStarterChoices::
 
 .RollWeightedSpecies:
 ; Returns a species index 0-10 in a, equally weighted.
+; A frame between draws keeps them independent (see BuildRandomByte).
+	call DelayFrame
 	ld a, NUM_STARTERS
-	call RandomRange
-	ret
+	jp RandomRange
 
 GetStarterSlot1::
 ; Put species constant for ball 1 into wScriptVar.
@@ -1839,6 +1815,8 @@ InitMartTMs::
 
 .FillSlots:
 ; Fill b slots pointed by hl with RandomRange(c).
+; A frame between draws keeps them independent (see BuildRandomByte).
+	call DelayFrame
 	push bc
 	ld a, c
 	call RandomRange ; a = random 0..c-1
@@ -2057,14 +2035,12 @@ InitGymTeams:
 	ret nz
 
 	; Randomize Falkner (bits 1-0)
-	ld a, 3
-	call RandomRange ; a = 0-2
+	call .Roll3 ; a = 0-2
 	ld b, a
 
 	; Randomize Bugsy (bits 3-2)
 	push bc
-	ld a, 3
-	call RandomRange ; a = 0-2
+	call .Roll3 ; a = 0-2
 	pop bc
 	sla a
 	sla a ; shift into bits 3-2
@@ -2073,8 +2049,7 @@ InitGymTeams:
 
 	; Randomize Whitney (bits 5-4)
 	push bc
-	ld a, 3
-	call RandomRange ; a = 0-2
+	call .Roll3 ; a = 0-2
 	pop bc
 	sla a
 	sla a
@@ -2086,13 +2061,16 @@ InitGymTeams:
 	; Randomize Morty (wGymTeamChoices2 bits 1-0)
 	; and Clair (wGymTeamChoices2 bits 3-2)
 	push bc
-	ld a, 3
-	call RandomRange ; a = 0-2 for Morty
+	call .Roll3 ; a = 0-2 for Morty
 	ld c, a
-	ld a, 3
-	call RandomRange ; a = 0-2 for Clair
+	call .Roll3 ; a = 0-2 for Clair
 	sla a
 	sla a ; shift into bits 3-2
+	or c
+	ld c, a
+	; Keep bits 7-4: gym-TM init flag and the locked weird tree choice
+	ld a, [wGymTeamChoices2]
+	and %11110000
 	or c
 	ld [wGymTeamChoices2], a
 	pop bc
@@ -2102,6 +2080,13 @@ InitGymTeams:
 	or %10000000 ; set initialized flag
 	ld [wGymTeamChoices], a
 	ret
+
+.Roll3:
+; a = random 0-2. A frame between draws keeps them independent: back-to-back
+; Random calls differ by a near-constant rDIV delta (see BuildRandomByte).
+	call DelayFrame
+	ld a, 3
+	jp RandomRange
 
 GetFalknerTeam::
 ; Output: wScriptVar = 1, 2, or 3 (trainer sub-ID).
@@ -2420,8 +2405,14 @@ GiveRandomItemScript::
 	writetext .FoundItemText
 	waitbutton
 	verbosegiveitem ITEM_FROM_MEM, 1
+	iffalse .NoRoom
 	closetext
 	disappear LAST_TALKED
+	end
+
+.NoRoom:
+	; pack full: leave the ball on the map so the item isn't lost
+	closetext
 	end
 
 .FoundItemText:
@@ -2487,6 +2478,8 @@ BuildGoldenrod5FMart::
 
 .FillSlots:
 ; Fill b slots pointed by hl with RandomRange(c).
+; A frame between draws keeps them independent (see BuildRandomByte).
+	call DelayFrame
 	push bc
 	ld a, c
 	call RandomRange ; a = random 0..c-1
@@ -2550,6 +2543,7 @@ BuildGoldenrod3FMart::
 	; Initialize with random data
 	call Random
 	ld [wGoldenrod3FItemSeed], a
+	call DelayFrame ; keep the two seed bytes independent
 	call Random
 	ld [wGoldenrod3FItemSeed + 1], a
 

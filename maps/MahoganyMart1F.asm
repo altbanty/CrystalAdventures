@@ -172,9 +172,26 @@ MahoganyMart1FGioLeavesText:
 MahoganyMart1FGrannyScript:
 	faceplayer
 	opentext
+	; first talk after she has her shop back: thanks, then the shop
+	checkevent EVENT_MAHOGANY_MART_GRANNY_THANKED
+	iftrue .Shop
+	writetext MahoganyMart1FGrannyThanksText
+	promptbutton
+	setevent EVENT_MAHOGANY_MART_GRANNY_THANKED
+.Shop:
 	pokemart MARTTYPE_STANDARD, MART_MAHOGANY_2
 	closetext
 	end
+
+MahoganyMart1FGrannyThanksText:
+	text "Thank you so much"
+	line "for getting rid of"
+	cont "those ROCKETS."
+
+	para "MAHOGANY TOWN will"
+	line "never forget what"
+	cont "you have done."
+	done
 
 MahoganyMart1FDragoniteTackleMovement:
 	fix_facing

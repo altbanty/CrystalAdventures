@@ -189,6 +189,7 @@ TinTower1F_MapScripts:
 	moveobject TINTOWER1F_SAGE2, 9, 13
 	moveobject TINTOWER1F_SAGE3, 11, 13
 	turnobject PLAYER, RIGHT
+	callasm LoadLegendaryBeastName
 	opentext
 	writetext TinTower1FEusineSuicuneText
 	waitbutton
@@ -257,6 +258,7 @@ TinTower1FSage6Script:
 	jumptextfaceplayer TinTower1FSage6Text1
 
 .FoughtHoOh:
+	callasm LoadLegendaryBeastName ; the rolled Tin Tower beast
 	jumptextfaceplayer TinTower1FSage6Text2
 
 TinTower1FEusine:
@@ -352,13 +354,17 @@ TinTower1FEusineSuicuneText:
 	para "That was truly"
 	line "inspiring to see."
 
-	para "SUICUNE was tough,"
+	para "@"
+	text_ram wStringBuffer3
+	text " was tough,"
 	line "but you were even"
 
 	para "more incredible,"
 	line "<PLAYER>."
 
-	para "I heard SUICUNE's"
+	para "I heard @"
+	text_ram wStringBuffer3
+	text "'s"
 	line "mystic power"
 
 	para "summons a rainbow-"
@@ -537,7 +543,9 @@ TinTower1FSage5Text3:
 
 TinTower1FSage6Text2:
 	text "Of the legendary"
-	line "#MON, SUICUNE"
+	line "#MON, @"
+	text_ram wStringBuffer3
+	text ""
 
 	para "is said to be the"
 	line "closest to HO-OH."
@@ -552,7 +560,9 @@ TinTower1FSage6Text2:
 	line "must be sharing a"
 
 	para "cooperative bond"
-	line "with SUICUNE."
+	line "with @"
+	text_ram wStringBuffer3
+	text "."
 	done
 
 TinTower1F_MapEvents:

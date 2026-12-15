@@ -750,6 +750,8 @@ _MovePKMNWithoutMail:
 .a_button_2
 	call BillsPC_CheckSpaceInDestination
 	jr c, .no_space
+	call .CheckFaintedToBox
+	jr c, .no_space
 	call MovePKMNWithoutMail_InsertMon
 	ld a, $0
 	ld [wJumptableIndex], a
@@ -758,6 +760,29 @@ _MovePKMNWithoutMail:
 .no_space
 	ld hl, wJumptableIndex
 	dec [hl]
+	ret
+
+.CheckFaintedToBox:
+; Carry (with a message) when a fainted party mon is being moved to a box.
+	ld a, [wBillsPC_BackupLoadedBox]
+	and a
+	ret nz ; source is a box
+	ld a, [wBillsPC_LoadedBox]
+	and a
+	ret z ; destination is the party
+	ld a, [wBillsPC_BackupCursorPosition]
+	ld hl, wBillsPC_BackupScrollPosition
+	add [hl]
+	call BillsPC_CheckFaintedPartyMon
+	ret nc
+	ld de, PCString_ReviveItFirst
+	call BillsPC_PlaceString
+	ld de, SFX_WRONG
+	call WaitPlaySFX
+	call WaitSFX
+	ld c, 50
+	call DelayFrames
+	scf
 	ret
 
 .b_button_2
@@ -1771,12 +1796,10 @@ DepositPokemon:
 	add [hl]
 	ld [wCurPartyMon], a
 
- 	; hardcore mode, if the mon is fainted, show a message which tells the player they must release the mon
-	farcall CheckHardcoreMode
-    jr z, .notHardcore
-	farcall CheckMonIsFainted	
-	jr z, .MonFainted
-.notHardcore
+	; A fainted mon can't be stored: boxes keep no HP, so it would come
+	; back at 1 HP and skip the revive fee.
+	call BillsPC_CheckFaintedPartyMon
+	jr c, .MonFainted
 	ld hl, wPartyMonNicknames
 	ld a, [wCurPartyMon]
 	call GetNickname
@@ -1825,8 +1848,30 @@ DepositPokemon:
 	scf
 	ret
 .MonFainted:
-	ld de, PCString_ReleaseMon
+	ld de, PCString_ReviveItFirst
 	jr .finishFailText
+
+BillsPC_CheckFaintedPartyMon:
+; a = party index. Carry if that mon is fainted (eggs never count).
+	ld e, a
+	ld d, 0
+	ld hl, wPartySpecies
+	add hl, de
+	ld a, [hl]
+	cp EGG
+	jr z, .ok
+	ld a, e
+	ld hl, wPartyMon1HP
+	ld bc, PARTYMON_STRUCT_LENGTH
+	call AddNTimes
+	ld a, [hli]
+	or [hl]
+	jr nz, .ok
+	scf
+	ret
+.ok
+	and a
+	ret
 
 TryWithdrawPokemon:
 	ld a, [wBillsPC_CursorPosition]
@@ -2067,6 +2112,15 @@ MovePKMNWithoutMail_InsertMon:
 	call CopyMonToTemp
 	call CloseSRAM
 	farcall CalcBufferMonStats
+	; Arrive at 1 HP like Withdraw does, not at full HP (eggs stay at 0)
+	ld a, [wCurPartySpecies]
+	cp EGG
+	jr z, .hp_set
+	xor a
+	ld [wBufferMonHP], a
+	inc a
+	ld [wBufferMonHP + 1], a
+.hp_set
 	ld a, REMOVE_BOX
 	ld [wPokemonWithdrawDepositParameter], a
 	farcall RemoveMonFromPartyOrBox
@@ -2236,7 +2290,7 @@ PCString_Non: db "Non.@" ; unreferenced
 PCString_BoxFull: db "The BOX is full.@"
 PCString_PartyFull: db "The party's full!@"
 PCString_NoReleasingEGGS: db "No releasing EGGS!@"
-PCString_ReleaseMon: db "Release <PK><MN>.@"
+PCString_ReviveItFirst: db "Revive it first!@"
 
 _ChangeBox:
 	call LoadStandardMenuHeader
@@ -2410,6 +2464,12 @@ EnsureBoxHasRoom::
 	ret
 
 .activeFull
+; Before the first save the stored boxes may still hold a previous file's
+; data, so there is nothing safe to switch to.
+	ld a, [wSavedAtLeastOnce]
+	and a
+	scf
+	ret z
 	ld d, 0                  ; scan every box for one with room
 .find
 	ld a, d
@@ -2425,14 +2485,70 @@ EnsureBoxHasRoom::
 
 .found
 ; d = a box with room (never the active box, which we know is full)
+; SaveBox/LoadBox copy through wBoxPartialData, which shares its address with
+; wBattle. This runs mid-battle, so stash that region and put it back after.
 	push de
+	ld hl, wBoxPartialData
+	ld de, wDecompressScratch
+	call .CopyBattleRAM
 	farcall SaveBox
 	pop de
 	ld a, d
 	ld [wCurBox], a
 	farcall LoadBox
+	ld hl, wDecompressScratch
+	ld de, wBoxPartialData
+	call .CopyBattleRAM
+; The game is not saved here, so update wCurBox inside the save file too.
+; Otherwise a reset would pair the old box number with the new sBox contents.
+	ld a, BANK(sGameData)
+	ld hl, sGameData + (wCurBox - wGameData)
+	ld de, sChecksum
+	call .PatchSavedCurBox
+	ld a, BANK(sBackupGameData)
+	ld hl, sBackupGameData + (wCurBox - wGameData)
+	ld de, sBackupChecksum
+	call .PatchSavedCurBox
 	and a                    ; success
 	ret
+
+.CopyBattleRAM:
+; Copy the wBoxPartialData-sized region from hl to de with the scratch
+; WRAM bank switched in (wBoxPartialData itself is in WRAM0).
+	ldh a, [rSVBK]
+	push af
+	ld a, BANK(wDecompressScratch)
+	ldh [rSVBK], a
+	ld bc, wBoxPartialDataEnd - wBoxPartialData
+	call CopyBytes
+	pop af
+	ldh [rSVBK], a
+	ret
+
+.PatchSavedCurBox:
+; a = SRAM bank, hl = saved copy of wCurBox, de = that copy's checksum.
+; Writes the new wCurBox and adjusts the byte-sum checksum by the difference,
+; so a valid save stays valid and an invalid one stays invalid.
+	call OpenSRAM
+	ld a, [wCurBox]
+	ld c, [hl]
+	ld [hl], a
+	sub c                    ; a = new - old
+	ld c, a
+	sbc a                    ; sign-extend into b
+	ld b, a
+	ld a, [de]
+	ld l, a
+	inc de
+	ld a, [de]
+	ld h, a
+	add hl, bc
+	ld a, h
+	ld [de], a
+	dec de
+	ld a, l
+	ld [de], a
+	jp CloseSRAM
 
 .BoxCount:
 ; input:  a = box index (0 to NUM_BOXES-1)

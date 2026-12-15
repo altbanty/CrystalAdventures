@@ -2,6 +2,8 @@
 MAX_LEVEL EQU 100
 MIN_LEVEL EQU 2
 EGG_LEVEL EQU 5
+AIDE_EGG_LEVEL EQU 10 ; egg from Elm's aide in Violet Pokecenter
+ODD_EGG_LEVEL EQU 15 ; Odd Egg from the Day-Care Man
 
 ; maximum moves known per mon
 NUM_MOVES EQU 4
@@ -73,8 +75,21 @@ STAT_MIN_HP EQU 10
 MAX_STAT_VALUE EQU 999
 
 ; shiny dvs
-ATKDEFDV_SHINY EQU $EA
-SPDSPCDV_SHINY EQU $AA
+; A mon is shiny when ATK + DEF + SPD + SPC + HP DVs >= SHINY_DV_SUM_THRESHOLD
+; (see CheckShininess). The forced-shiny DVs below (Red Gyarados, Oak's intro
+; Ho-Oh) are 13/11/11/11 with a derived HP DV of 15: sum 61.
+SHINY_DV_SUM_THRESHOLD EQU 55
+ATKDEFDV_SHINY EQU $DB
+SPDSPCDV_SHINY EQU $BB
+
+; Fail the build if the forced-shiny DVs stop qualifying under the sum rule.
+_SHINY_ATK = ATKDEFDV_SHINY >> 4
+_SHINY_DEF = ATKDEFDV_SHINY & $f
+_SHINY_SPD = SPDSPCDV_SHINY >> 4
+_SHINY_SPC = SPDSPCDV_SHINY & $f
+_SHINY_HP = ((_SHINY_ATK & 1) << 3) | ((_SHINY_DEF & 1) << 2) | ((_SHINY_SPD & 1) << 1) | (_SHINY_SPC & 1)
+	assert _SHINY_ATK + _SHINY_DEF + _SHINY_SPD + _SHINY_SPC + _SHINY_HP >= SHINY_DV_SUM_THRESHOLD, \
+		"ATKDEFDV_SHINY/SPDSPCDV_SHINY are not shiny under SHINY_DV_SUM_THRESHOLD"
 
 ; battle classes (wBattleMode values)
 	const_def 1

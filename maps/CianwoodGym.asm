@@ -81,16 +81,7 @@ CianwoodGymChuckScript:
 ; Tier base in wScriptVar from the badge count. A subroutine because
 ; checkevent clobbers wScriptVar, so the swap branch must come first.
 .PickTier:
-	readvar VAR_BADGES
-	ifgreater 5, .SevenBadges
-	ifequal 5, .SixBadges
-	setval 0           ; tier 1 base
-	end
-.SixBadges:
-	setval 3           ; tier 2 base
-	end
-.SevenBadges:
-	setval 6           ; tier 3 base
+	callasm LadderTierBase ; 0, 3 or 6 from the cap events done
 	end
 
 .CianwoodGymChuckScriptEnd:
@@ -110,19 +101,7 @@ CianwoodGymChuckScript:
 	; Update level caps with level scaling
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .DontUpdateBadge
-	readvar VAR_BADGES
-	ifequal 7, .SevenBadgeCap
-	ifequal 6, .SixBadgeCap
-	ifequal 5, .FiveBadgeCap
-.FiveBadgeCap:
-	loadmem wLevelCap, 36 ; update level cap for hard mode
-	sjump .LevelCapScriptEnd
-.SixBadgeCap:
-	loadmem wLevelCap, 38 ; update level cap for hard mode
-	sjump .LevelCapScriptEnd
-.SevenBadgeCap:
-	loadmem wLevelCap, 45 ; update level cap for hard mode
-	sjump .LevelCapScriptEnd
+	callasm SetLadderLevelCap ; 30 + 2 per cap event done, 45 after all four
 .DontUpdateBadge
 .LevelCapScriptEnd:
 
@@ -339,11 +318,11 @@ GetStormBadgeText:
 	done
 
 ChuckExplainBadgeText:
-	text "STORMBADGE lets"
-	line "your #MON use"
+	text "STORMBADGE makes"
+	line "FIGHTING-type"
 
-	para "FLY when you're"
-	line "not in a battle."
+	para "moves a little"
+	line "stronger."
 
 	para "Here, take this"
 	line "too!"

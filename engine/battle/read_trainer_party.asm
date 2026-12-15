@@ -130,6 +130,13 @@ ReadTrainerPartyPieces:
 	call GetNextTrainerDataByte
 	ld [wCurPartySpecies], a
 
+; cap-ladder bonus on scaled maps (engine/battle/trainer_scaling.asm)
+	push hl
+	push de
+	farcall ScaleTrainerMon
+	pop de
+	pop hl
+
 ; add to party
 	ld a, OTPARTYMON
 	ld [wMonType], a

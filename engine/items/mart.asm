@@ -608,7 +608,7 @@ MenuHeader_Buy:
 	db 4, 8 ; rows, columns
 	db SCROLLINGMENU_ITEMS_NORMAL ; item format
 	dbw 0, wCurMartCount
-	dba PlaceMenuItemName
+	dba PlaceMartItemName
 	dba .PrintBCDPrices
 	dba UpdateItemDescription
 
@@ -629,6 +629,30 @@ MenuHeader_Buy:
 	ld c, PRINTNUM_LEADINGZEROS | PRINTNUM_MONEY | 3
 	call PrintBCDNumber
 	ret
+
+PlaceMartItemName:
+; Like PlaceMenuItemName, but a TM or HM is followed by the move it teaches,
+; e.g. "TM16 ICY WIND". The longest case, "TM01 DYNAMICPUNCH", is 17 tiles:
+; the whole row up to the scroll arrow, so nothing more fits on this line.
+	push de
+	ld a, [wMenuSelection]
+	ld [wNamedObjectIndex], a
+	call GetItemName
+	pop hl
+	call PlaceString ; bc = the tile after the name
+	ld a, [wMenuSelection]
+	cp TM01
+	ret c
+	push bc
+	ld c, a
+	callfar GetTMHMNumber
+	ld a, c
+	ld [wTempTMHM], a
+	predef GetTMHMMove ; wTempTMHM (= wNamedObjectIndex) becomes the move
+	call GetMoveName
+	pop hl
+	inc hl ; one space after "TM##"
+	jp PlaceString
 
 HerbShopLadyIntroText:
 	text_far _HerbShopLadyIntroText

@@ -31,11 +31,29 @@ CeladonEusine:
 	opentext
 	writetext CeladonEusineText1
 	promptbutton
-	setval SUICUNE
+	; EUSINE's quarry is the rolled Tin Tower beast; once the player owns
+	; it he asks after the other two (SUICUNE goes last: longest name)
+	callasm LoadLegendaryBeastName ; wScriptVar = its species
 	special MonCheck
 	iffalse .NoSuicune
 	special BeastsCheck
 	iftrue .HoOh
+	callasm GetLegendaryBeastChoice
+	ifequal 1, .RaikouChosen
+	ifequal 2, .EnteiChosen
+	getmonname STRING_BUFFER_3, RAIKOU
+	getmonname STRING_BUFFER_4, ENTEI
+	sjump .AskBeasts
+
+.RaikouChosen:
+	getmonname STRING_BUFFER_3, ENTEI
+	getmonname STRING_BUFFER_4, SUICUNE
+	sjump .AskBeasts
+
+.EnteiChosen:
+	getmonname STRING_BUFFER_3, RAIKOU
+	getmonname STRING_BUFFER_4, SUICUNE
+.AskBeasts:
 	writetext NoBeastsText
 	waitbutton
 .NoSuicune:
@@ -141,8 +159,12 @@ NoBeastsText:
 	para "Have you caught"
 	line "the legendary"
 
-	para "#MON RAIKOU and"
-	line "ENTEI?"
+	para "#MON @"
+	text_ram wStringBuffer3
+	text " and"
+	line "@"
+	text_ram wStringBuffer4
+	text "?"
 
 	para "<……><……><……>"
 

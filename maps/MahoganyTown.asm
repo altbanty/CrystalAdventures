@@ -3,7 +3,6 @@ MAHOGANYTOWN_RAGECANDYBAR_PRICE EQU 300
 	object_const_def
 	const MAHOGANYTOWN_POKEFAN_M
 	const MAHOGANYTOWN_GRAMPS
-	const MAHOGANYTOWN_FISHER
 	const MAHOGANYTOWN_LASS
 
 MahoganyTown_MapScripts:
@@ -103,9 +102,6 @@ MahoganyTownGrampsScript:
 	closetext
 	end
 
-MahoganyTownFisherScript:
-	jumptextfaceplayer MahoganyTownFisherText
-
 MahoganyTownLassScript:
 	jumptextfaceplayer MahoganyTownLassText
 
@@ -204,20 +200,6 @@ MahoganyTownGrampsText_ClearedRocketHideout:
 	cont "anglers there."
 	done
 
-MahoganyTownFisherText:
-	text "Since you came"
-	line "this far, take the"
-
-	para "time to do some"
-	line "sightseeing."
-
-	para "You should head"
-	line "north and check"
-
-	para "out LAKE OF RAGE"
-	line "right now."
-	done
-
 MahoganyTownLassText:
 	text "Visit Grandma's"
 	line "shop. She sells"
@@ -280,5 +262,4 @@ MahoganyTown_MapEvents:
 	def_object_events
 	object_event 19,  8, SPRITE_POKEFAN_M, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, MahoganyTownPokefanMScript, EVENT_MAHOGANY_TOWN_POKEFAN_M_BLOCKS_EAST
 	object_event  6,  9, SPRITE_GRAMPS, SPRITEMOVEDATA_WALK_LEFT_RIGHT, 1, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, MahoganyTownGrampsScript, -1
-	object_event  6, 14, SPRITE_FISHER, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, PAL_NPC_GREEN, OBJECTTYPE_SCRIPT, 0, MahoganyTownFisherScript, EVENT_MAHOGANY_TOWN_POKEFAN_M_BLOCKS_GYM
 	object_event 12,  8, SPRITE_LASS, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, MahoganyTownLassScript, EVENT_MAHOGANY_MART_OWNERS

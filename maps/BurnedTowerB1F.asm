@@ -81,8 +81,9 @@ ReleaseTheBeasts:
 	special RestartMapMusic
 	setscene SCENE_FINISHED
 	setevent EVENT_RELEASED_THE_BEASTS
-	; Roll which beast waits at the Tin Tower; InitRoamMons reads the
-	; choice and sets the other two roaming.
+	; The beast that waits at the Tin Tower was rolled when EUSINE was met
+	; on 1F (older saves roll here); InitRoamMons reads the choice and sets
+	; the other two roaming.
 	callasm RollLegendaryBeast
 	special InitRoamMons
 	setmapscene ECRUTEAK_GYM, SCENE_FINISHED
@@ -102,6 +103,7 @@ ReleaseTheBeasts:
 
 BurnedTowerB1FEusine:
 	faceplayer
+	callasm LoadLegendaryBeastName
 	opentext
 	writetext BurnedTowerB1FEusineText
 	waitbutton
@@ -199,14 +201,18 @@ BurnedTowerB1FEusineText:
 
 	para "I was shocked!"
 
-	para "SUICUNE raced by"
+	para "@"
+	text_ram wStringBuffer3
+	text " raced by"
 	line "like a blur, right"
 
 	para "in front of my"
 	line "eyes!"
 
 	para "For ten years I"
-	line "chased SUICUNE,"
+	line "chased @"
+	text_ram wStringBuffer3
+	text ","
 
 	para "and I finally got"
 	line "to see it."
@@ -228,7 +234,9 @@ BurnedTowerB1FEusineText:
 	line "get close."
 
 	para "I'm going to track"
-	line "SUICUNE."
+	line "@"
+	text_ram wStringBuffer3
+	text "."
 
 	para "<PLAYER>, let's"
 	line "meet again!"

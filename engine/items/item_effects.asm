@@ -180,7 +180,9 @@ PokeBallEffect:
 	; Blocked by the Nuzlocke per-map rule
 	ld hl, NuzlockeBlockText
 	call PrintText
-	ld a, $ff
+	; Item wasn't used: return to the pack without ending the turn
+	; (same as Ball_BoxIsFullMessage).
+	ld a, $2
 	ld [wItemEffectSucceeded], a
 	ret
 
@@ -2851,12 +2853,6 @@ CheckMonIsFainted:
 	call GetPartyParamLocation
 	ld d, h
 	ld e, l
-
-	ld hl, MON_STATUS
-	add hl, de
-	xor a
-	ld [hli], a
-	ld [hl], a
 
 	ld hl, MON_MAXHP
 	add hl, de

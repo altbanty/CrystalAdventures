@@ -24,8 +24,8 @@ VioletPokecenter1F_ElmsAideScript:
 	iffalse .RefusedEgg
 	readvar VAR_PARTYCOUNT
 	ifequal PARTY_LENGTH, .PartyFull
-	; Randomly select a baby Pokemon for the egg
-	random 8
+	; Baby species is fixed per save (see GiftRoll)
+	callasm PickAideEgg
 	ifequal 0, .GiveTogepi
 	ifequal 1, .GivePichu
 	ifequal 2, .GiveCleffa
@@ -35,28 +35,28 @@ VioletPokecenter1F_ElmsAideScript:
 	ifequal 6, .GiveMagby
 	; ifequal 7 falls through to Tyrogue
 .GiveTyrogue:
-	giveegg TYROGUE, EGG_LEVEL
+	giveegg TYROGUE, AIDE_EGG_LEVEL
 	sjump .EggGiven
 .GiveTogepi:
-	giveegg TOGEPI, EGG_LEVEL
+	giveegg TOGEPI, AIDE_EGG_LEVEL
 	sjump .EggGiven
 .GivePichu:
-	giveegg PICHU, EGG_LEVEL
+	giveegg PICHU, AIDE_EGG_LEVEL
 	sjump .EggGiven
 .GiveCleffa:
-	giveegg CLEFFA, EGG_LEVEL
+	giveegg CLEFFA, AIDE_EGG_LEVEL
 	sjump .EggGiven
 .GiveIgglybuff:
-	giveegg IGGLYBUFF, EGG_LEVEL
+	giveegg IGGLYBUFF, AIDE_EGG_LEVEL
 	sjump .EggGiven
 .GiveSmoochum:
-	giveegg SMOOCHUM, EGG_LEVEL
+	giveegg SMOOCHUM, AIDE_EGG_LEVEL
 	sjump .EggGiven
 .GiveElekid:
-	giveegg ELEKID, EGG_LEVEL
+	giveegg ELEKID, AIDE_EGG_LEVEL
 	sjump .EggGiven
 .GiveMagby:
-	giveegg MAGBY, EGG_LEVEL
+	giveegg MAGBY, AIDE_EGG_LEVEL
 .EggGiven:
 	getstring STRING_BUFFER_4, .eggname
 	scall .AideGivesEgg

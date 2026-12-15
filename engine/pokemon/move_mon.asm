@@ -692,10 +692,8 @@ SendGetMonIntoFromBox:
 	jr .CloseSRAM_And_ClearCarryFlag
 
 .took_out_of_box
-	ld a, [sBoxCount]
-	dec a
-	ld b, a
-	call RestorePPOfDepositedPokemon
+	; Deposited mons keep their current PP: restoring it here was free
+	; PP healing through the PC.
 .CloseSRAM_And_ClearCarryFlag:
 	call CloseSRAM
 	and a

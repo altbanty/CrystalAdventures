@@ -53,8 +53,9 @@ DragonsDenB1F_ClairScene:
 	opentext
 	writetext ClairText_GiveDragonbreathDragonDen
 	promptbutton
-	callasm PickRandomItems
-	db 5, TM_DRAGONBREATH, TM_EARTHQUAKE, TM_SKY_ATTACK, TM_SWORDS_DANCE, TM_HYPER_BEAM
+	; Blackthorn's per-save gym TM (same roll the gym fallback uses)
+	setval 8
+	callasm GetGymTM
 	verbosegiveitem ITEM_FROM_MEM, 1
 	iffalse .BagFull
 	setevent EVENT_GOT_TM24_DRAGONBREATH

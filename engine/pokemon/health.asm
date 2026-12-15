@@ -374,21 +374,6 @@ CalculateMonHealingCost:
 	pop de ; Restore Pokemon data pointer
 	ret
 
-SimpleDivide:
-; Divide a by b, return quotient in a
-; This is a simple division for small numbers
-	push bc
-	ld c, 0
-.loop
-	sub b
-	jr c, .done
-	inc c
-	jr .loop
-.done
-	ld a, c
-	pop bc
-	ret
-
 CheckHealingPayment::
 ; Check if player can afford healing cost stored in wStringBuffer1
 ; Returns result in wScriptVar: 1 if can afford, 0 if not

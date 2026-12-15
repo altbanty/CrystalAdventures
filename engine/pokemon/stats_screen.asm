@@ -1023,9 +1023,9 @@ StatsScreen_placeCaughtLevel:
 	and CAUGHT_LEVEL_MASK	
 	and a
 	jr z, .unknown_level
-	cp CAUGHT_EGG_LEVEL ; egg marker value
+	cp CAUGHT_EGG_LEVEL ; legacy egg marker (pre-V0.3 saves); new hatches store the real level
 	jr nz, .print
-	ld a, EGG_LEVEL ; egg hatch level
+	ld a, EGG_LEVEL ; old daycare/aide eggs all hatched at 5
 
 .print
 	ld [wTextDecimalByte], a

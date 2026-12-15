@@ -778,6 +778,11 @@ TryEnemyFlee:
 	dec a
 	jr nz, .Stay
 
+	; The one-time Tin Tower beast can be Raikou or Entei; it must not flee.
+	ld a, [wBattleType]
+	cp BATTLETYPE_SUICUNE
+	jr z, .Stay
+
 	ld a, [wPlayerSubStatus5]
 	bit SUBSTATUS_CANT_RUN, a
 	jr nz, .Stay
@@ -790,11 +795,11 @@ TryEnemyFlee:
 	and 1 << FRZ | SLP
 	jr nz, .Stay
 
-	ld a, [wTempEnemyMonSpecies]
-	ld de, 1
-	ld hl, AlwaysFleeMons
-	call IsInArray
-	jr c, .Flee
+	; Roamers always flee, whichever beast was rolled to roam.
+	; (AlwaysFleeMons is now only read by FastBallMultiplier.)
+	ld a, [wBattleType]
+	cp BATTLETYPE_ROAMING
+	jr z, .Flee
 
 	call BattleRandom
 	ld b, a
@@ -6195,8 +6200,8 @@ LoadEnemyMon:
 	cp BATTLETYPE_SHINY
 	jr nz, .GenerateDVs
 
-	ld b, ATKDEFDV_SHINY ; $ea
-	ld c, SPDSPCDV_SHINY ; $aa
+	ld b, ATKDEFDV_SHINY
+	ld c, SPDSPCDV_SHINY
 	jr .UpdateDVs
 
 .GenerateDVs:

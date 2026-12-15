@@ -1508,6 +1508,9 @@
 ; Gym swap pair 8: Clair (Blackthorn) <-> Blue (Viridian)
 	const EVENT_GYM_PAIR_8_ROLLED
 	const EVENT_GYM_PAIR_8_SWAPPED
+; Mahogany Mart granny has thanked the player (her first talk after the
+; shop is hers again)
+	const EVENT_MAHOGANY_MART_GRANNY_THANKED
 
 	const_next 2048
 NUM_EVENTS EQU const_value ; 800

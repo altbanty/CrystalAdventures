@@ -12,10 +12,15 @@ FlowerShopTeacherScript:
 	opentext
 	checkevent EVENT_GOT_SQUIRTBOTTLE
 	iftrue .SkipSquirtBottle
-	checkflag ENGINE_PLAINBADGE
-	iffalse .SkipSquirtBottle
+	; The Squirtbottle no longer needs the Goldenrod badge; only her line differs.
 	faceplayer
+	checkflag ENGINE_PLAINBADGE
+	iftrue .BeatGymLeader
+	writetext GoldenrodFlowerShopTeacherTakeTheSquirtbottleText
+	sjump .GiveSquirtBottle
+.BeatGymLeader
 	writetext GoldenrodFlowerShopTeacherHeresTheSquirtbottleText
+.GiveSquirtBottle
 	promptbutton
 	verbosegiveitem SQUIRTBOTTLE
 	setevent EVENT_GOT_SQUIRTBOTTLE
@@ -24,8 +29,7 @@ FlowerShopTeacherScript:
 	iffalse .HaventMetFloria
 	checkevent EVENT_TALKED_TO_FLORIA_AT_FLOWER_SHOP
 	iffalse .Lalala
-	checkflag ENGINE_PLAINBADGE
-	iffalse .NoPlainBadge
+	; thank-you gift for finding Floria (no badge requirement)
 	checkevent EVENT_GOT_GOLD_BERRY_FROM_FLOWER_SHOP
 	iftrue .GotReward
 	faceplayer
@@ -52,15 +56,6 @@ FlowerShopTeacherScript:
 .GotSquirtbottle:
 	jumptextfaceplayer GoldenrodFlowerShopTeacherDontDoAnythingDangerousText
 
-.NoPlainBadge:
-	faceplayer
-	writetext GoldenrodFlowerShopTeacherAskWantToBorrowWaterBottleText
-	promptbutton
-	checkevent EVENT_MET_FLORIA
-	iffalse .HaventMetFloria
-	closetext
-	end
-
 .HaventMetFloria:
 	faceplayer
 	writetext GoldenrodFlowerShopTeacherMySisterWentToSeeWigglyTreeRoute36Text
@@ -76,9 +71,11 @@ FlowerShopFloriaScript:
 	checkevent EVENT_FOUGHT_SUDOWOODO
 	iftrue .FoughtSudowoodo
 	checkevent EVENT_GOT_SQUIRTBOTTLE
+	iffalse .TalkToFlorida
+	checkflag ENGINE_PLAINBADGE
 	iftrue .GotSquirtbottle
 .TalkToFlorida
-	writetext GoldenrodFlowerShopFloriaWonderIfSisWillLendWaterBottleText
+	writetext GoldenrodFlowerShopFloriaSisLendsSquirtbottleText
 	waitbutton
 	setevent EVENT_TALKED_TO_FLORIA_AT_FLOWER_SHOP
 	closetext
@@ -137,15 +134,14 @@ GoldenrodFlowerShopTeacherMySisterWentToSeeWigglyTreeRoute36Text:
 	line "it dangerous?"
 	done
 
-GoldenrodFlowerShopTeacherAskWantToBorrowWaterBottleText:
-	text "Do you want to"
-	line "borrow the water"
+GoldenrodFlowerShopTeacherTakeTheSquirtbottleText:
+	text "Oh, you train"
+	line "#MON? You look"
+	cont "dependable…"
 
-	para "bottle too?"
-	line "I don't want you"
-
-	para "doing anything"
-	line "dangerous with it."
+	para "You'll be OK,"
+	line "then. Here's the"
+	cont "SQUIRTBOTTLE!"
 	done
 
 GoldenrodFlowerShopTeacherHeresTheSquirtbottleText:
@@ -176,19 +172,19 @@ GoldenrodFlowerShopTeacherLalalaHavePlentyOfWaterText:
 	cont "water, my lovely!"
 	done
 
-GoldenrodFlowerShopFloriaWonderIfSisWillLendWaterBottleText:
+GoldenrodFlowerShopFloriaSisLendsSquirtbottleText:
 	text "When I told my sis"
 	line "about the jiggly"
 
 	para "tree, she told me"
 	line "it's dangerous."
 
-	para "If I beat the GYM"
-	line "LEADER, I wonder"
-	cont "if she'll"
+	para "But my sister is"
+	line "so nice! She"
+	cont "always lets me"
 
-	para "lend me her water"
-	line "bottle…"
+	para "borrow her"
+	line "SQUIRTBOTTLE."
 	done
 
 GoldenrodFlowerShopFloriaYouBeatWhitneyText:

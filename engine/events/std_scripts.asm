@@ -334,6 +334,11 @@ GoldenrodRocketsScript:
 	end
 
 RadioTowerRocketsScript:
+; Needs seven badges and the Mahogany hideout cleared. The gyms call this on
+; the seventh badge and TeamRocketBaseB2F calls it when the hideout is
+; cleared, so it fires on whichever comes last.
+	checkevent EVENT_CLEARED_ROCKET_HIDEOUT
+	iffalse .HideoutNotCleared
 	setflag ENGINE_ROCKETS_IN_RADIO_TOWER
 	setevent EVENT_GOLDENROD_CITY_CIVILIANS
 	setevent EVENT_RADIO_TOWER_BLACKBELT_BLOCKS_STAIRS
@@ -342,6 +347,7 @@ RadioTowerRocketsScript:
 	setevent EVENT_MAHOGANY_TOWN_POKEFAN_M_BLOCKS_EAST
 	specialphonecall SPECIALCALL_WEIRDBROADCAST
 	setmapscene MAHOGANY_TOWN, SCENE_FINISHED
+.HideoutNotCleared:
 	end
 
 BugContestResultsWarpScript:

@@ -126,7 +126,7 @@ UseRegisteredItem:
 
 .NoFunction:
 	call OpenText
-	call CantUseItem
+	farcall CantUseItem ; lives in bank 4; this file is in "bank4 extras"
 	call CloseText
 	and a
 	ret
@@ -166,7 +166,7 @@ UseRegisteredItem:
 	call RefreshScreen
 
 ._cantuse
-	call CantUseItem
+	farcall CantUseItem ; lives in bank 4; this file is in "bank4 extras"
 	call CloseText
 	and a
 	ret

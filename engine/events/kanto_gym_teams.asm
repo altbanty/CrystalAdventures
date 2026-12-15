@@ -245,4 +245,28 @@ ApplyExpTuning::
 	pop bc
 	ret
 
+; --- Name of the rolled Tin Tower beast, for EUSINE's dialogue ---
+LoadLegendaryBeastName::
+; wStringBuffer3 = name of the rolled Tin Tower beast (see
+; RollLegendaryBeast in gym_tms.asm); wScriptVar = its species.
+	farcall GetLegendaryBeastChoice ; wScriptVar = 0-2
+	ld a, [wScriptVar]
+	ld e, a
+	ld d, 0
+	ld hl, .Species
+	add hl, de
+	ld a, [hl]
+	ld [wScriptVar], a
+	ld [wNamedObjectIndex], a
+	call GetPokemonName
+	ld hl, wStringBuffer1
+	ld de, wStringBuffer3
+	ld bc, MON_NAME_LENGTH
+	jp CopyBytes
+
+.Species:
+	db SUICUNE ; 0
+	db RAIKOU  ; 1
+	db ENTEI   ; 2
+
 POPS

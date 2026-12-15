@@ -233,12 +233,20 @@ SetGiftMonCaughtData:
 	ret
 
 SetEggMonCaughtData:
+; Called when an egg hatches. Store the hatched mon's real level
+; (read from the party struct, since wCurPartyLevel is not yet set)
+; instead of the CAUGHT_EGG_LEVEL marker, so the stats screen and
+; Poke Seer show the true hatch level (eggs can hatch at 5 or 10).
 	ld a, [wCurPartyMon]
 	ld hl, wPartyMon1CaughtLevel
 	call GetPartyLocation
 	ld a, [wCurPartyLevel]
 	push af
-	ld a, CAUGHT_EGG_LEVEL
+	push hl
+	ld bc, MON_LEVEL - MON_CAUGHTLEVEL
+	add hl, bc
+	ld a, [hl]
+	pop hl
 	ld [wCurPartyLevel], a
 	call SetBoxmonOrEggmonCaughtData
 	pop af

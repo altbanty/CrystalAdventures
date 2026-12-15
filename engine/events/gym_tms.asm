@@ -188,12 +188,80 @@ _LoadScaledGymTrainer:
 	ld [wBattleScriptFlags], a
 	ret
 
+; --- Per-save gift rolls ---
+; The gift picks below are derived from the save's trainer ID and hidden ID
+; rather than drawn live, so a gift is the same every time on one save and
+; can't be rerolled by reloading. No saved memory is used.
+GiftRoll:
+; Input: a = gift salt (unique per gift, nonzero), c = range.
+; Output: a = 0..c-1. Clobbers bc, de, hl.
+	ld d, a
+	ld a, [wPlayerID]
+	ld hl, wSecretID
+	xor [hl]
+	ld b, a
+	ld a, [wPlayerID + 1]
+	inc hl
+	xor [hl]
+	ld l, a
+	ld h, b
+	ld e, 8
+.round
+	ld a, l
+	add d
+	ld l, a
+	or h ; also clears carry for the first rra
+	jr nz, .nonzero
+	inc l
+.nonzero
+	; 16-bit xorshift (7, 9, 8)
+	ld a, h
+	rra
+	ld a, l
+	rra
+	xor h
+	ld h, a
+	ld a, l
+	rra
+	ld a, h
+	rra
+	xor l
+	ld l, a
+	xor h
+	; carry mix, so different salts don't give related rolls
+	add l
+	ld h, a
+	dec e
+	jr nz, .round
+	; a = (hl * c) >> 16
+	xor a
+	ldh [hMultiplicand], a
+	ld a, h
+	ldh [hMultiplicand + 1], a
+	ld a, l
+	ldh [hMultiplicand + 2], a
+	ld a, c
+	ldh [hMultiplier], a
+	call Multiply
+	ldh a, [hProduct + 1]
+	ret
+
+; --- Elm's aide egg (Violet Pokemon Center) ---
+; Output: wScriptVar = 0-7 index, equal odds
+PickAideEgg::
+	ld a, 5 ; gift salt
+	ld c, 8
+	call GiftRoll
+	ld [wScriptVar], a
+	ret
+
 ; --- Randomized Mania's Gift Pokemon ---
 ; 40% Shuckle, 30% Corsola, 20% Delibird, 10% Seel
 ; Output: wScriptVar = species constant (for GiveShuckle to read)
 PickManiasPokemon::
-	ld a, 100
-	call RandomRange ; a = 0-99
+	ld a, 1 ; gift salt
+	ld c, 100
+	call GiftRoll ; a = 0-99, fixed per save
 	cp 40
 	jr c, .shuckle     ; 0-39 (40%)
 	cp 70
@@ -219,8 +287,9 @@ PickManiasPokemon::
 ; 30% Hitmonlee, 30% Hitmonchan, 30% Hitmontop, 10% Mr. Mime
 ; Output: wScriptVar = 0-3 index
 PickKiyoPokemon::
-	ld a, 100
-	call RandomRange ; a = 0-99
+	ld a, 2 ; gift salt
+	ld c, 100
+	call GiftRoll ; a = 0-99, fixed per save
 	cp 30
 	jr c, .hitmonlee    ; 0-29 (30%)
 	cp 60
@@ -246,8 +315,9 @@ PickKiyoPokemon::
 ; 30% Farfetch'd, 30% Exeggcute, 15% Vulpix, 15% Eevee, 10% Magikarp
 ; Output: wScriptVar = 0-4 index
 PickBillPokemon::
-	ld a, 100
-	call RandomRange ; a = 0-99
+	ld a, 3 ; gift salt
+	ld c, 100
+	call GiftRoll ; a = 0-99, fixed per save
 	cp 30
 	jr c, .farfetchd   ; 0-29 (30%)
 	cp 60
@@ -356,14 +426,18 @@ GetWeirdTreeChoice::
 
 ; --- Randomized Tin Tower Legendary Beast ---
 ; The Tin Tower static encounter is a random beast (Suicune/Raikou/Entei),
-; rolled once when the beasts awaken in the Burned Tower; the other two
-; become the roamers. Choice encoding: 0 Suicune / 1 Raikou / 2 Entei,
+; rolled once when EUSINE is first met in the Burned Tower, so his dialogue
+; can name it (saves already past that roll when the beasts awaken); the
+; other two become the roamers. Choice encoding: 0 Suicune / 1 Raikou / 2 Entei,
 ; stored as (choice+1) across two saved event flags so old saves (flags
 ; clear) resolve to Suicune. All results returned via wScriptVar because
 ; farcall does not preserve a across the return.
 
 RollLegendaryBeast::
-; Roll the beast and store the choice. Leaves the roll in wScriptVar.
+; Roll the beast and store the choice, once per save: a stored roll is
+; kept. Leaves the choice in wScriptVar.
+	call GetLegendaryBeastChoice.Raw
+	jr nz, GetLegendaryBeastChoice.rolled
 	ld a, 3
 	call RandomRange         ; a = 0-2, equal odds
 	ld [wScriptVar], a
@@ -380,11 +454,19 @@ RollLegendaryBeast::
 	ret z
 	ld b, SET_FLAG
 	ld de, EVENT_TIN_TOWER_BEAST_CHOICE_BIT1
-	call EventFlagAction
-	ret
+	jp EventFlagAction
 
 GetLegendaryBeastChoice::
 ; Read the stored choice into wScriptVar (0 Suicune / 1 Raikou / 2 Entei).
+	call .Raw
+	ret z                    ; 0 = never rolled -> Suicune
+.rolled
+	dec a
+	ld [wScriptVar], a
+	ret
+
+.Raw:
+; a = wScriptVar = stored choice+1 (0 = never rolled); z if never rolled.
 	ld b, CHECK_FLAG
 	ld de, EVENT_TIN_TOWER_BEAST_CHOICE_BIT1
 	call EventFlagAction
@@ -407,9 +489,6 @@ GetLegendaryBeastChoice::
 .noBit0
 	ld a, [wScriptVar]
 	and a
-	ret z                    ; 0 = never rolled -> Suicune
-	dec a
-	ld [wScriptVar], a
 	ret
 
 ApplyLegendaryBeastSprite::
@@ -805,8 +884,9 @@ _LoadEliteFourTrainer:
 ; 40% Dratini, 30% Larvitar, 30% Horsea
 ; Output: wScriptVar = 0-2 index; species name in wStringBuffer1
 PickShrineDragon::
-	ld a, 100
-	call RandomRange ; a = 0-99
+	ld a, 4 ; gift salt
+	ld c, 100
+	call GiftRoll ; a = 0-99, fixed per save
 	cp 40
 	jr c, .dratini     ; 0-39 (40%)
 	cp 70

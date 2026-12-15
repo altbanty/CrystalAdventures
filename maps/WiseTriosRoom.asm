@@ -94,6 +94,7 @@ TrainerSageKoji:
 	iftrue .KojiAllowsPassage
 	pause 10
 	showemote EMOTE_SHOCK, WISETRIOSROOM_SAGE6, 20
+	callasm LoadLegendaryBeastName ; the rolled Tin Tower beast, for the speech
 	opentext
 	writetext SageKojiAfterBattleQuestionText
 	promptbutton
@@ -107,6 +108,7 @@ TrainerSageKoji:
 	end
 
 .KojiAllowsPassage:
+	callasm LoadLegendaryBeastName
 	opentext
 	writetext SageKojiAfterBattleFinalText
 	waitbutton
@@ -179,6 +181,20 @@ WiseTriosRoomSage3Text:
 	done
 
 SageGakuSeenText:
+; Names the rolled Tin Tower beast. A trainer's seen text has no script
+; hook, so the text itself loads the name into wStringBuffer3.
+	text_asm
+	ld a, [wScriptVar]
+	push af
+	push bc ; text cursor
+	farcall LoadLegendaryBeastName
+	pop bc
+	pop af
+	ld [wScriptVar], a
+	ld hl, .Text
+	ret
+
+.Text:
 	text "Legend has it that"
 	line "upon the emergence"
 
@@ -198,7 +214,9 @@ SageGakuSeenText:
 	line "come true!"
 
 	para "The legendary"
-	line "#MON SUICUNE"
+	line "#MON @"
+	text_ram wStringBuffer3
+	text ""
 	cont "has arrived!"
 
 	para "We, the WISE TRIO,"
@@ -331,14 +349,18 @@ SageKojiAfterBattleSpeechText:
 	line "and enter the TIN"
 	cont "TOWER ahead."
 
-	para "SUICUNE will put"
+	para "@"
+	text_ram wStringBuffer3
+	text " will put"
 	line "you to the test."
 	done
 
 SageKojiAfterBattleFinalText:
 	text "Please, do go on."
 
-	para "SUICUNE will put"
+	para "@"
+	text_ram wStringBuffer3
+	text " will put"
 	line "you to the test."
 	done
 

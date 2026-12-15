@@ -39,6 +39,9 @@ BurnedTower1F_MapScripts:
 	turnobject BURNEDTOWER1F_EUSINE, DOWN
 	showemote EMOTE_SHOCK, BURNEDTOWER1F_EUSINE, 15
 	applymovement BURNEDTOWER1F_EUSINE, BurnedTower1FEusineMovement
+	; Roll the Tin Tower beast now (once per save) so EUSINE can name it
+	callasm RollLegendaryBeast
+	callasm LoadLegendaryBeastName
 	opentext
 	writetext BurnedTower1FEusineIntroText
 	waitbutton
@@ -103,6 +106,9 @@ BurnedTowerRivalBattleScript:
 	end
 
 BurnedTower1FEusineScript:
+	; saves that met EUSINE before the roll moved here roll on this talk
+	callasm RollLegendaryBeast
+	callasm LoadLegendaryBeastName
 	jumptextfaceplayer BurnedTower1FEusineText
 
 BurnedTower1FMortyScript:
@@ -212,7 +218,9 @@ BurnedTower1FEusineIntroText:
 
 	para "I'm on the trail"
 	line "of a #MON named"
-	cont "SUICUNE."
+	cont "@"
+	text_ram wStringBuffer3
+	text "."
 
 	para "And you are…?"
 
@@ -220,7 +228,9 @@ BurnedTower1FEusineIntroText:
 	line "meet you!"
 
 	para "I heard rumors"
-	line "that SUICUNE is in"
+	line "that @"
+	text_ram wStringBuffer3
+	text " is in"
 
 	para "this BURNED TOWER,"
 	line "so I came to look."
@@ -231,7 +241,9 @@ BurnedTower1FEusineIntroText:
 
 BurnedTower1FEusineText:
 	text "EUSINE: I heard"
-	line "that SUICUNE is in"
+	line "that @"
+	text_ram wStringBuffer3
+	text " is in"
 
 	para "this BURNED TOWER,"
 	line "so I came to look."

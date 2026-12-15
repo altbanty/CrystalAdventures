@@ -1,6 +1,5 @@
 	object_const_def
 	const TEAMROCKETBASEB1F_ROCKET1
-	const TEAMROCKETBASEB1F_ROCKET2
 	const TEAMROCKETBASEB1F_SCIENTIST
 	const TEAMROCKETBASEB1F_POKE_BALL1
 	const TEAMROCKETBASEB1F_POKE_BALL2
@@ -23,6 +22,8 @@ TeamRocketBaseB1F_MapScripts:
 SecurityCamera1a:
 	checkevent EVENT_SECURITY_CAMERA_1
 	iftrue NoSecurityCamera
+	checkevent EVENT_BEAT_ROCKET_GRUNTM_21 ; both statue guards are beaten
+	iftrue NoSecurityCamera
 	scall PlaySecurityCameraSounds
 	checkevent EVENT_TEAM_ROCKET_BASE_POPULATION
 	iftrue NoSecurityCamera
@@ -32,15 +33,7 @@ SecurityCamera1a:
 	appear TEAMROCKETBASEB1F_ROCKET1
 	turnobject PLAYER, LEFT
 	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement1
-	scall TrainerCameraGrunt1
-	ifequal TRUE, NoSecurityCamera
-	scall PlaySecurityCameraSounds
-	showemote EMOTE_SHOCK, PLAYER, 15
-	playmusic MUSIC_ROCKET_ENCOUNTER
-	moveobject TEAMROCKETBASEB1F_ROCKET1, 19, 2
-	appear TEAMROCKETBASEB1F_ROCKET1
-	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement1
-	scall TrainerCameraGrunt2
+	scall TrainerCameraGrunt
 	ifequal TRUE, NoSecurityCamera
 	setevent EVENT_SECURITY_CAMERA_1
 	end
@@ -48,6 +41,8 @@ SecurityCamera1a:
 SecurityCamera1b:
 	checkevent EVENT_SECURITY_CAMERA_1
 	iftrue NoSecurityCamera
+	checkevent EVENT_BEAT_ROCKET_GRUNTM_21 ; both statue guards are beaten
+	iftrue NoSecurityCamera
 	scall PlaySecurityCameraSounds
 	checkevent EVENT_TEAM_ROCKET_BASE_POPULATION
 	iftrue NoSecurityCamera
@@ -57,21 +52,15 @@ SecurityCamera1b:
 	appear TEAMROCKETBASEB1F_ROCKET1
 	turnobject PLAYER, LEFT
 	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement1
-	scall TrainerCameraGrunt1
-	ifequal TRUE, NoSecurityCamera
-	scall PlaySecurityCameraSounds
-	showemote EMOTE_SHOCK, PLAYER, 15
-	playmusic MUSIC_ROCKET_ENCOUNTER
-	moveobject TEAMROCKETBASEB1F_ROCKET1, 19, 3
-	appear TEAMROCKETBASEB1F_ROCKET1
-	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement1
-	scall TrainerCameraGrunt2
+	scall TrainerCameraGrunt
 	ifequal TRUE, NoSecurityCamera
 	setevent EVENT_SECURITY_CAMERA_1
 	end
 
 SecurityCamera2a:
 	checkevent EVENT_SECURITY_CAMERA_2
+	iftrue NoSecurityCamera
+	checkevent EVENT_BEAT_ROCKET_GRUNTM_21 ; both statue guards are beaten
 	iftrue NoSecurityCamera
 	scall PlaySecurityCameraSounds
 	checkevent EVENT_TEAM_ROCKET_BASE_POPULATION
@@ -82,22 +71,15 @@ SecurityCamera2a:
 	appear TEAMROCKETBASEB1F_ROCKET1
 	turnobject PLAYER, LEFT
 	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement2
-	scall TrainerCameraGrunt1
-	ifequal TRUE, NoSecurityCamera
-	scall PlaySecurityCameraSounds
-	showemote EMOTE_SHOCK, PLAYER, 15
-	playmusic MUSIC_ROCKET_ENCOUNTER
-	turnobject PLAYER, RIGHT
-	moveobject TEAMROCKETBASEB1F_ROCKET1, 12, 5
-	appear TEAMROCKETBASEB1F_ROCKET1
-	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement3
-	scall TrainerCameraGrunt2
+	scall TrainerCameraGrunt
 	ifequal TRUE, NoSecurityCamera
 	setevent EVENT_SECURITY_CAMERA_2
 	end
 
 SecurityCamera2b:
 	checkevent EVENT_SECURITY_CAMERA_2
+	iftrue NoSecurityCamera
+	checkevent EVENT_BEAT_ROCKET_GRUNTM_21 ; both statue guards are beaten
 	iftrue NoSecurityCamera
 	scall PlaySecurityCameraSounds
 	checkevent EVENT_TEAM_ROCKET_BASE_POPULATION
@@ -108,22 +90,15 @@ SecurityCamera2b:
 	appear TEAMROCKETBASEB1F_ROCKET1
 	turnobject PLAYER, LEFT
 	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement4
-	scall TrainerCameraGrunt1
-	ifequal TRUE, NoSecurityCamera
-	scall PlaySecurityCameraSounds
-	showemote EMOTE_SHOCK, PLAYER, 15
-	playmusic MUSIC_ROCKET_ENCOUNTER
-	turnobject PLAYER, RIGHT
-	moveobject TEAMROCKETBASEB1F_ROCKET1, 12, 5
-	appear TEAMROCKETBASEB1F_ROCKET1
-	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement5
-	scall TrainerCameraGrunt2
+	scall TrainerCameraGrunt
 	ifequal TRUE, NoSecurityCamera
 	setevent EVENT_SECURITY_CAMERA_2
 	end
 
 SecurityCamera3a:
 	checkevent EVENT_SECURITY_CAMERA_3
+	iftrue NoSecurityCamera
+	checkevent EVENT_BEAT_ROCKET_GRUNTM_21 ; both statue guards are beaten
 	iftrue NoSecurityCamera
 	scall PlaySecurityCameraSounds
 	checkevent EVENT_TEAM_ROCKET_BASE_POPULATION
@@ -134,22 +109,15 @@ SecurityCamera3a:
 	appear TEAMROCKETBASEB1F_ROCKET1
 	turnobject PLAYER, LEFT
 	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement1
-	scall TrainerCameraGrunt1
-	ifequal TRUE, NoSecurityCamera
-	scall PlaySecurityCameraSounds
-	showemote EMOTE_SHOCK, PLAYER, 15
-	playmusic MUSIC_ROCKET_ENCOUNTER
-	turnobject PLAYER, RIGHT
-	moveobject TEAMROCKETBASEB1F_ROCKET1, 25, 11
-	appear TEAMROCKETBASEB1F_ROCKET1
-	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement6
-	scall TrainerCameraGrunt2
+	scall TrainerCameraGrunt
 	ifequal TRUE, NoSecurityCamera
 	setevent EVENT_SECURITY_CAMERA_3
 	end
 
 SecurityCamera3b:
 	checkevent EVENT_SECURITY_CAMERA_3
+	iftrue NoSecurityCamera
+	checkevent EVENT_BEAT_ROCKET_GRUNTM_21 ; both statue guards are beaten
 	iftrue NoSecurityCamera
 	scall PlaySecurityCameraSounds
 	checkevent EVENT_TEAM_ROCKET_BASE_POPULATION
@@ -160,22 +128,15 @@ SecurityCamera3b:
 	appear TEAMROCKETBASEB1F_ROCKET1
 	turnobject PLAYER, LEFT
 	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement1
-	scall TrainerCameraGrunt1
-	ifequal TRUE, NoSecurityCamera
-	scall PlaySecurityCameraSounds
-	showemote EMOTE_SHOCK, PLAYER, 15
-	playmusic MUSIC_ROCKET_ENCOUNTER
-	turnobject PLAYER, RIGHT
-	moveobject TEAMROCKETBASEB1F_ROCKET1, 25, 12
-	appear TEAMROCKETBASEB1F_ROCKET1
-	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement7
-	scall TrainerCameraGrunt2
+	scall TrainerCameraGrunt
 	ifequal TRUE, NoSecurityCamera
 	setevent EVENT_SECURITY_CAMERA_3
 	end
 
 SecurityCamera4:
 	checkevent EVENT_SECURITY_CAMERA_4
+	iftrue NoSecurityCamera
+	checkevent EVENT_BEAT_ROCKET_GRUNTM_21 ; both statue guards are beaten
 	iftrue NoSecurityCamera
 	scall PlaySecurityCameraSounds
 	checkevent EVENT_TEAM_ROCKET_BASE_POPULATION
@@ -186,22 +147,15 @@ SecurityCamera4:
 	appear TEAMROCKETBASEB1F_ROCKET1
 	turnobject PLAYER, LEFT
 	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement1
-	scall TrainerCameraGrunt1
-	ifequal TRUE, NoSecurityCamera
-	scall PlaySecurityCameraSounds
-	showemote EMOTE_SHOCK, PLAYER, 15
-	playmusic MUSIC_ROCKET_ENCOUNTER
-	turnobject PLAYER, RIGHT
-	moveobject TEAMROCKETBASEB1F_ROCKET1, 25, 11
-	appear TEAMROCKETBASEB1F_ROCKET1
-	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement8
-	scall TrainerCameraGrunt2
+	scall TrainerCameraGrunt
 	ifequal TRUE, NoSecurityCamera
 	setevent EVENT_SECURITY_CAMERA_4
 	end
 
 SecurityCamera5:
 	checkevent EVENT_SECURITY_CAMERA_5
+	iftrue NoSecurityCamera
+	checkevent EVENT_BEAT_ROCKET_GRUNTM_21 ; both statue guards are beaten
 	iftrue NoSecurityCamera
 	scall PlaySecurityCameraSounds
 	checkevent EVENT_TEAM_ROCKET_BASE_POPULATION
@@ -212,16 +166,7 @@ SecurityCamera5:
 	appear TEAMROCKETBASEB1F_ROCKET1
 	turnobject PLAYER, LEFT
 	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement1
-	scall TrainerCameraGrunt1
-	ifequal TRUE, NoSecurityCamera
-	scall PlaySecurityCameraSounds
-	showemote EMOTE_SHOCK, PLAYER, 15
-	playmusic MUSIC_ROCKET_ENCOUNTER
-	turnobject PLAYER, RIGHT
-	moveobject TEAMROCKETBASEB1F_ROCKET1, 14, 16
-	appear TEAMROCKETBASEB1F_ROCKET1
-	applymovement TEAMROCKETBASEB1F_ROCKET1, SecurityCameraMovement9
-	scall TrainerCameraGrunt2
+	scall TrainerCameraGrunt
 	ifequal TRUE, NoSecurityCamera
 	setevent EVENT_SECURITY_CAMERA_5
 	end
@@ -229,7 +174,11 @@ SecurityCamera5:
 NoSecurityCamera:
 	end
 
-TrainerCameraGrunt1:
+TrainerCameraGrunt:
+; The first statue tripped calls one guard and the second calls the other.
+; After that the statues stay quiet.
+	checkevent EVENT_BEAT_ROCKET_GRUNTM_20
+	iftrue TrainerCameraGrunt2
 	opentext
 	writetext CameraGrunt1SeenText
 	waitbutton
@@ -244,6 +193,7 @@ TrainerCameraGrunt1:
 	startbattle
 	disappear TEAMROCKETBASEB1F_ROCKET1
 	reloadmapafterbattle
+	setevent EVENT_BEAT_ROCKET_GRUNTM_20
 	end
 
 TrainerCameraGrunt2:
@@ -261,6 +211,7 @@ TrainerCameraGrunt2:
 	startbattle
 	disappear TEAMROCKETBASEB1F_ROCKET1
 	reloadmapafterbattle
+	setevent EVENT_BEAT_ROCKET_GRUNTM_21
 	end
 
 PlaySecurityCameraSounds:
@@ -497,17 +448,6 @@ TrainerScientistJed:
 	closetext
 	end
 
-TrainerGruntM16:
-	trainer GRUNTM, GRUNTM_16, EVENT_BEAT_ROCKET_GRUNTM_16, GruntM16SeenText, GruntM16BeatenText, 0, .Script
-
-.Script:
-	endifjustbattled
-	opentext
-	writetext GruntM16AfterBattleText
-	waitbutton
-	closetext
-	end
-
 TeamRocketBaseB1FSecurityCamera:
 	jumptext TeamRocketBaseB1FSecurityCameraText
 
@@ -565,17 +505,6 @@ SecurityCameraMovement2:
 	turn_head RIGHT
 	step_end
 
-SecurityCameraMovement3:
-	big_step LEFT
-	big_step LEFT
-	big_step LEFT
-	big_step UP
-	big_step UP
-	big_step UP
-	big_step LEFT
-	big_step LEFT
-	step_end
-
 SecurityCameraMovement4:
 ; he jumps over a trap
 	jump_step UP
@@ -584,56 +513,6 @@ SecurityCameraMovement4:
 	big_step UP
 	big_step UP
 	turn_head RIGHT
-	step_end
-
-SecurityCameraMovement5:
-	big_step LEFT
-	big_step LEFT
-	big_step LEFT
-	big_step UP
-	big_step UP
-	big_step LEFT
-	big_step LEFT
-	step_end
-
-SecurityCameraMovement6:
-	big_step UP
-	big_step UP
-	big_step RIGHT
-	big_step UP
-	big_step UP
-	big_step UP
-	big_step LEFT
-	step_end
-
-SecurityCameraMovement7:
-	big_step UP
-	big_step UP
-	big_step UP
-	big_step RIGHT
-	big_step UP
-	big_step UP
-	big_step LEFT
-	step_end
-
-SecurityCameraMovement8:
-	big_step DOWN
-	big_step DOWN
-	big_step RIGHT
-	big_step DOWN
-	big_step DOWN
-	big_step DOWN
-	big_step LEFT
-	big_step LEFT
-	big_step LEFT
-	step_end
-
-SecurityCameraMovement9:
-	big_step LEFT
-	big_step LEFT
-	big_step LEFT
-	big_step LEFT
-	big_step LEFT
 	step_end
 
 CameraGrunt1SeenText:
@@ -655,9 +534,8 @@ CameraGrunt2BeatenText:
 	line "are in the #MON"
 	cont "statues."
 
-	para "We'll keep appear-"
-	line "ing until you trip"
-	cont "a secret switch."
+	para "We were the only"
+	line "two on watch…"
 	done
 
 ScientistJedSeenText:
@@ -687,25 +565,6 @@ ScientistJedAfterBattleText:
 
 	para "back to the en-"
 	line "trance."
-	done
-
-GruntM16SeenText:
-	text "Heheh. Feeling"
-	line "lucky, punk?"
-	done
-
-GruntM16BeatenText:
-	text "Kaboom!"
-	done
-
-GruntM16AfterBattleText:
-	text "I don't even know"
-	line "where the traps"
-	cont "are planted."
-
-	para "You'll just have"
-	line "to collect your"
-	cont "courage and walk."
 	done
 
 TeamRocketBaseB1FSecurityCameraText:
@@ -784,7 +643,6 @@ TeamRocketBaseB1F_MapEvents:
 
 	def_object_events
 	object_event  0,  0, SPRITE_ROCKET, SPRITEMOVEDATA_STANDING_DOWN, 0, 0, -1, -1, 0, OBJECTTYPE_SCRIPT, 0, ObjectEvent, EVENT_TEAM_ROCKET_BASE_SECURITY_GRUNTS
-	object_event  2,  4, SPRITE_ROCKET, SPRITEMOVEDATA_STANDING_RIGHT, 0, 0, -1, -1, 0, OBJECTTYPE_TRAINER, 3, TrainerGruntM16, EVENT_TEAM_ROCKET_BASE_POPULATION
 	object_event 18, 12, SPRITE_SCIENTIST, SPRITEMOVEDATA_STANDING_LEFT, 0, 0, -1, -1, PAL_NPC_BLUE, OBJECTTYPE_TRAINER, 3, TrainerScientistJed, EVENT_TEAM_ROCKET_BASE_POPULATION
 	object_event 27,  6, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, TeamRocketBaseB1FHyperPotion, EVENT_TEAM_ROCKET_BASE_B1F_HYPER_POTION
 	object_event 14, 15, SPRITE_POKE_BALL, SPRITEMOVEDATA_STILL, 0, 0, -1, -1, 0, OBJECTTYPE_ITEMBALL, 0, TeamRocketBaseB1FNugget, EVENT_TEAM_ROCKET_BASE_B1F_NUGGET

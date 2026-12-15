@@ -188,6 +188,7 @@ SECTION "bank10", ROMX
 
 INCLUDE "data/moves/moves.asm"
 INCLUDE "engine/pokemon/evolve.asm"
+INCLUDE "engine/battle/trainer_scaling.asm"
 
 SECTION "bank11", ROMX
 

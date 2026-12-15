@@ -130,12 +130,10 @@ DayCareAskDepositPokemon:
 	farcall CheckCurPartyMonFainted
 	jr c, .OutOfUsableMons
 
-	; hardcore mode, don't accept fainted pokemon
-	farcall CheckHardcoreMode
-	jr z, .notHardcore
+	; Don't accept fainted mons: they come back at 1 HP, which would be
+	; a revive for the Day-Care fee instead of the level x 25 revive fee.
 	farcall CheckMonIsFainted
 	jp z, .CantAcceptFaintedMon
-.notHardcore
 
 	ld hl, wPartyMon1Item
 	ld bc, PARTYMON_STRUCT_LENGTH

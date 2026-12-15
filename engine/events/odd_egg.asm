@@ -37,6 +37,7 @@ _GiveOddEgg:
 	inc bc
 	jr .loop
 .done
+	push bc ; c bit 0 = shiny slot (entries alternate normal, shiny)
 
 	ld hl, OddEggs
 	ld a, NICKNAMED_MON_STRUCT_LENGTH
@@ -47,6 +48,10 @@ _GiveOddEgg:
 	ld de, wOddEgg
 	ld bc, NICKNAMED_MON_STRUCT_LENGTH + NAME_LENGTH
 	call CopyBytes
+
+	pop bc
+	call .RandomizeDVs
+	call .SetLevel
 
 	ld a, EGG_TICKET
 	ld [wCurItem], a
@@ -93,5 +98,44 @@ _GiveOddEgg:
 
 .Odd:
 	db "ODD@@@@@@@@@"
+
+.RandomizeDVs:
+; Roll random DVs, rerolling until shininess matches the slot rolled
+; above (c bit 0 set = shiny slot). The table's DV bytes are placeholders.
+	ld a, c
+	and 1
+	ld e, a
+.dv_loop
+	call Random
+	ld [wOddEggDVs], a
+	call Random
+	ld [wOddEggDVs + 1], a
+	push de
+	ld bc, wOddEggDVs
+	farcall CheckShininess ; carry if shiny
+	pop de
+	ld a, 0
+	rla ; a = 1 if shiny
+	cp e
+	jr nz, .dv_loop
+	ret
+
+.SetLevel:
+; Set level and matching Exp. Stats are recalculated when the egg hatches.
+	ld a, ODD_EGG_LEVEL
+	ld [wOddEggLevel], a
+	ld a, [wOddEgg]
+	ld [wCurSpecies], a
+	call GetBaseData
+	ld d, ODD_EGG_LEVEL
+	callfar CalcExpAtLevel
+	ld hl, wOddEggExp
+	ldh a, [hProduct + 1]
+	ld [hli], a
+	ldh a, [hProduct + 2]
+	ld [hli], a
+	ldh a, [hProduct + 3]
+	ld [hl], a
+	ret
 
 INCLUDE "data/events/odd_eggs.asm"
