@@ -682,6 +682,8 @@ OakSpeech:
 	call RotateThreePalettesRight
 	call ClearTilemap
 
+	xor a ; PIC_VARIANT_NONE
+	ld [wPicVariant], a
 	ld a, HO_OH
 	ld [wCurSpecies], a
 	ld [wCurPartySpecies], a

@@ -8,6 +8,8 @@ Pokedex_PlaceAnimatedFrontpic:
 	call GetBaseData
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
+	xor a ; PIC_VARIANT_NONE: the Pokédex has no DVs to go by
+	ld [wPicVariant], a
 	ld bc, wTempSpecies
 	call SetPalettes
 	call .AnimateMon
@@ -101,6 +103,8 @@ Pokedex_PlaceBackPic:
 	call GetBaseData
 	ld hl, wTempMonDVs
 	predef GetUnownLetter
+	xor a ; PIC_VARIANT_NONE
+	ld [wPicVariant], a
 	ld de, vTiles0 tile $80
 	predef GetMonBackpic
 	ld a, $80

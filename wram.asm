@@ -1798,6 +1798,10 @@ wMinutesSince:: db
 wHoursSince:: db
 wDaysSince:: db
 
+; Which front sprite to draw next: a PIC_VARIANT_* constant.
+; Set from a Pokémon's DVs by GetUnownLetter.
+wPicVariant:: db
+
 
 SECTION "WRAM 1", WRAMX
 

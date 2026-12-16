@@ -63,21 +63,48 @@ ViridianGymBlueScript:
 	playsound SFX_GET_BADGE
 	waitsfx
 	setflag ENGINE_EARTHBADGE
+	setevent EVENT_BEAT_BLUE
+	checkevent EVENT_GYM_PAIR_8_SWAPPED
+	iftrue .GuestAfterBattle
+	writetext LeaderBlueAfterText
+	sjump .BadgeSpeechDone
+.GuestAfterBattle:
+	writetext ClairGuestAfterText
+.BadgeSpeechDone:
+	promptbutton
+	scall .Reward
+	closetext
 	jumpstd KantoLevelCapUpdateScript
 
-; 	checkevent EVENT_BEAT_BLUE
-; 	iftrue .ArticunoAlreadyReleased
-; 	setval ARTICUNO
-;     special ShowPokedexEntry
-; .ArticunoAlreadyReleased
-
-	setevent EVENT_BEAT_BLUE
-	writetext LeaderBlueAfterText
+; The gym's reward: one of three TMs or the type's held item, fixed per save
+; (GetKantoGymReward). It is offered again on later visits until it is taken,
+; so a save that already holds this badge collects it by talking.
+.Reward:
+	checkevent EVENT_GOT_VIRIDIAN_GYM_REWARD
+	iftrue .RewardDone
+	checkevent EVENT_GYM_PAIR_8_SWAPPED
+	iftrue .GuestRewardText
+	writetext BlueRewardText
+	sjump .GiveReward
+.GuestRewardText:
+	writetext ClairGuestRewardText
+.GiveReward:
+	promptbutton
+	setval 8
+	callasm GetKantoGymReward
+	verbosegiveitem ITEM_FROM_MEM, 1
+	iffalse .RewardDone
+	setevent EVENT_GOT_VIRIDIAN_GYM_REWARD
+	setval 8
+	callasm KantoGymRewardIsHeldItem
+	iffalse .RewardDone
+	writetext ViridianGymHeldItemText
 	waitbutton
-	closetext
+.RewardDone:
 	end
 
 .FightDone:
+	scall .Reward
 	checkevent EVENT_ELITE_4_REMATCH
 	iffalse .NotBeatE4Rematch
 	checkevent EVENT_GYM_PAIR_8_SWAPPED
@@ -134,7 +161,9 @@ ViridianGymBlueScript:
 ViridianGymGuideScript:
 	faceplayer
 	opentext
-	checkevent EVENT_BEAT_BLUE
+; The badge, not EVENT_BEAT_BLUE: that event was never set before the reward
+; step was added, so older saves that beat this gym do not have it.
+	checkflag ENGINE_EARTHBADGE
 	iftrue .ViridianGymGuideWinScript
 	checkevent EVENT_GYM_PAIR_8_SWAPPED
 	iftrue .GuestGuide
@@ -213,6 +242,37 @@ LeaderBlueWinText:
 Text_ReceivedEarthBadge:
 	text "<PLAYER> received"
 	line "EARTHBADGE."
+	done
+
+ClairGuestAfterText:
+	text "CLAIR: …Fine. You"
+	line "are strong."
+
+	para "I will admit that"
+	line "much. Just this"
+	cont "once."
+	done
+
+BlueRewardText:
+	text "BLUE: Here. Take"
+	line "this too."
+
+	para "Don't say I never"
+	line "gave you anything."
+	done
+
+ClairGuestRewardText:
+	text "CLAIR: BLUE left"
+	line "this for whoever"
+	cont "beat me. Take it."
+	done
+
+ViridianGymHeldItemText:
+	text "Let a #MON hold"
+	line "that SOFT SAND."
+
+	para "It powers up"
+	line "GROUND-type moves."
 	done
 
 LeaderBlueAfterText:

@@ -79,28 +79,41 @@ FuchsiaGymJanineScript:
 	playsound SFX_GET_BADGE
 	waitsfx
 	setflag ENGINE_SOULBADGE
+	scall .Reward
 	closetext
 	jumpstd KantoLevelCapUpdateScript
-	opentext
-	sjump .AfterBattle
+
+; The gym's reward: one of three TMs or the type's held item, fixed per save
+; (GetKantoGymReward). It is offered again on later visits until it is taken,
+; so a save that already holds this badge collects it by talking.
+.Reward:
+	checkevent EVENT_GOT_TM06_TOXIC
+	iftrue .RewardDone
+	checkevent EVENT_GYM_PAIR_5_SWAPPED
+	iftrue .GuestRewardText
+	writetext JanineText_ToxicSpeech
+	sjump .GiveReward
+.GuestRewardText:
+	writetext ChuckGuestToxicSpeechText
+.GiveReward:
+	promptbutton
+	setval 5
+	callasm GetKantoGymReward
+	verbosegiveitem ITEM_FROM_MEM, 1
+	iffalse .RewardDone
+	setevent EVENT_GOT_TM06_TOXIC
+	setval 5
+	callasm KantoGymRewardIsHeldItem
+	iffalse .RewardDone
+	writetext FuchsiaGymHeldItemText
+	waitbutton
+.RewardDone:
+	end
+
 .FightDone:
 	faceplayer
 	opentext
-.AfterBattle:
-	checkevent EVENT_GOT_TM06_TOXIC
-	iftrue .AfterTM
-	checkevent EVENT_GYM_PAIR_5_SWAPPED
-	iftrue .GuestToxicSpeech
-	writetext JanineText_ToxicSpeech
-	sjump .GiveToxic
-.GuestToxicSpeech:
-	writetext ChuckGuestToxicSpeechText
-.GiveToxic:
-	promptbutton
-	verbosegiveitem TM_TOXIC
-	iffalse .AfterTM
-	setevent EVENT_GOT_TM06_TOXIC
-.AfterTM:
+	scall .Reward
 	checkevent EVENT_ELITE_4_REMATCH
 	iffalse .NotBeatE4Rematch
 	checkevent EVENT_GYM_PAIR_5_SWAPPED
@@ -383,16 +396,18 @@ Text_ReceivedSoulBadge:
 	line "SOULBADGE."
 	done
 
+FuchsiaGymHeldItemText:
+	text "Let a #MON hold"
+	line "that POISON BARB."
+
+	para "It powers up"
+	line "POISON-type moves."
+	done
+
 JanineText_ToxicSpeech:
 	text "JANINE: You're so"
 	line "tough! I have a"
 	cont "special gift!"
-
-	para "It's TOXIC, a pow-"
-	line "erful poison that"
-
-	para "steadily saps the"
-	line "victim's HP."
 	done
 
 JanineText_ApplyMyself:
@@ -559,12 +574,6 @@ ChuckGuestToxicSpeechText:
 	text "CHUCK: Take this"
 	line "too! JANINE left"
 	cont "it for the winner."
-
-	para "It's TOXIC, a pow-"
-	line "erful poison that"
-
-	para "steadily saps the"
-	line "victim's HP."
 	done
 
 ChuckGuestFightDoneText:

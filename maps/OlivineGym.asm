@@ -91,6 +91,12 @@ OlivineGymJasmineScript:
 	verbosegiveitem ITEM_FROM_MEM, 1
 	iffalse .NoRoomForIronTail
 	setevent EVENT_GOT_TM23_IRON_TAIL
+	setval 6
+	callasm GymRewardIsHeldItem
+	iffalse .RewardIsTM
+	writetext OlivineGymHeldItemText
+	sjump .AfterTMText
+.RewardIsTM:
 	checkevent EVENT_GYM_PAIR_6_SWAPPED
 	iftrue .GuestTMText
 	writetext Jasmine_IronTailSpeech
@@ -268,17 +274,21 @@ Text_ReceivedMineralBadge:
 	done
 
 Jasmine_BadgeSpeech:
-	text "MINERALBADGE"
-	line "raises #MON's"
-	cont "DEFENSE."
-
-	para "…Um… Please take"
+	text "…Um… Please take"
 	line "this too…"
 	done
 
 Text_ReceivedTM09: ; unreferenced
 	text "<PLAYER> received"
 	line "TM09."
+	done
+
+OlivineGymHeldItemText:
+	text "Let a #MON hold"
+	line "that METAL COAT."
+
+	para "It powers up"
+	line "STEEL-type moves."
 	done
 
 Jasmine_IronTailSpeech:

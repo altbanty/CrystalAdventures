@@ -237,6 +237,7 @@ ROMX $5a
 ROMX $5b
 	"bank5B"
 	"Pics 20"
+	"Alt Pics 6"
 ROMX $5c
 	"mobile5C"
 	"Pics 21"
@@ -284,6 +285,7 @@ ROMX $6d
 	"Special Phone Text"
 ROMX $6e
 	"Pokedex Entries 065-128"
+	"Alt Pics 9"
 ROMX $6f
 	"Text 1"
 ROMX $70
@@ -296,6 +298,7 @@ ROMX $73
 	"Pokedex Entries 129-192"
 ROMX $74
 	"Pokedex Entries 193-251"
+	"Alt Pics 7"
 ROMX $77
 	"Unown Font"
 	"Print Party"
@@ -306,15 +309,24 @@ ROMX $77
 ROMX $78
 	"Debug Room"
 	"Tileset Data 8"
+	"Alt Pics 8"
+ROMX $79
+	"Alt Pic Pointers"
+	"Alt Pics 1"
+ROMX $7a
+	"Alt Pics 2"
 ROMX $7b
 	"Battle Tower Text"
+	"Alt Pics 5"
 ROMX $7c
 	"Battle Tower Trainer Data"
+	"Alt Pics 4"
 ROMX $7d
 	"Mobile News Data"
 ROMX $7e
 	"Crystal Events"
 ROMX $7f
+	"Alt Pics 3"
 	org $7de0
 	"Stadium 2 Checksums"
 WRAM0

@@ -72,19 +72,44 @@ SaffronGymSabrinaScript:
 	checkevent EVENT_GYM_PAIR_6_SWAPPED
 	iftrue .GuestBadgeSpeech
 	writetext SabrinaMarshBadgeText
-	waitbutton
-	closetext
-	jumpstd KantoLevelCapUpdateScript
-	end
-
+	sjump .BadgeSpeechDone
 .GuestBadgeSpeech:
 	writetext JasmineGuestBadgeSpeechText
-	waitbutton
+.BadgeSpeechDone:
+	promptbutton
+	scall .Reward
 	closetext
 	jumpstd KantoLevelCapUpdateScript
+
+; The gym's reward: one of three TMs or the type's held item, fixed per save
+; (GetKantoGymReward). It is offered again on later visits until it is taken,
+; so a save that already holds this badge collects it by talking.
+.Reward:
+	checkevent EVENT_GOT_SAFFRON_GYM_REWARD
+	iftrue .RewardDone
+	checkevent EVENT_GYM_PAIR_6_SWAPPED
+	iftrue .GuestRewardText
+	writetext SabrinaRewardText
+	sjump .GiveReward
+.GuestRewardText:
+	writetext JasmineGuestRewardText
+.GiveReward:
+	promptbutton
+	setval 6
+	callasm GetKantoGymReward
+	verbosegiveitem ITEM_FROM_MEM, 1
+	iffalse .RewardDone
+	setevent EVENT_GOT_SAFFRON_GYM_REWARD
+	setval 6
+	callasm KantoGymRewardIsHeldItem
+	iffalse .RewardDone
+	writetext SaffronGymHeldItemText
+	waitbutton
+.RewardDone:
 	end
 
 .FightDone:
+	scall .Reward
 	checkevent EVENT_ELITE_4_REMATCH
 	iffalse .NotBeatE4Rematch
 	checkevent EVENT_GYM_PAIR_6_SWAPPED
@@ -264,15 +289,30 @@ ReceivedMarshBadgeText:
 	line "MARSHBADGE."
 	done
 
+SabrinaRewardText:
+	text "SABRINA: I foresaw"
+	line "that you would"
+	cont "need this…"
+	done
+
+JasmineGuestRewardText:
+	text "JASMINE: …Um…"
+	line "SABRINA left this"
+	cont "for you…"
+	done
+
+SaffronGymHeldItemText:
+	text "Let a #MON hold"
+	line "that TWISTEDSPOON."
+
+	para "It powers up"
+	line "PSYCHIC-type"
+	cont "moves."
+	done
+
 SabrinaMarshBadgeText:
-	text "SABRINA: MARSH-"
-	line "BADGE draws out"
-
-	para "your subliminal"
-	line "powers…"
-
-	para "Although I failed"
-	line "to accurately pre-"
+	text "SABRINA: Although"
+	line "I failed to pre-"
 	cont "dict your power,"
 	cont "this much I know"
 	cont "to be true."
@@ -451,15 +491,13 @@ JasmineGuestWinLossText:
 	done
 
 JasmineGuestBadgeSpeechText:
-	text "JASMINE: MARSH-"
-	line "BADGE draws out"
+	text "JASMINE: …Um…"
+	line "SABRINA foresaw"
+	cont "that you would"
+	cont "win this BADGE."
 
-	para "your subliminal"
-	line "powers…"
-
-	para "…Um… That is what"
-	line "SABRINA told me"
-	cont "to say."
+	para "I think she was"
+	line "right about you…"
 	done
 
 JasmineGuestFightDoneText:

@@ -311,3 +311,13 @@ NUM_POKEMON EQU const_value - 1
 	const UNOWN_Y ; 25
 	const UNOWN_Z ; 26
 NUM_UNOWN EQU const_value - 1 ; 26
+
+; wPicVariant values: which front sprite a Pokémon's DVs call for
+; (see GetPicVariant in engine/gfx/load_pics.asm)
+	const_def
+	const PIC_VARIANT_NONE   ; 0: no DVs to go by, so use Crystal's sprite
+	const PIC_VARIANT_GOLD   ; 1: Attack + Defense is higher than Special * 2
+	const PIC_VARIANT_SILVER ; 2: otherwise
+
+; AltPicPointers entries (see data/pokemon/alt_pic_pointers.asm)
+ALT_PIC_ENTRY_LENGTH EQU 5

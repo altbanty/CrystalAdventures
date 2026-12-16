@@ -1511,6 +1511,14 @@
 ; Mahogany Mart granny has thanked the player (her first talk after the
 ; shop is hers again)
 	const EVENT_MAHOGANY_MART_GRANNY_THANKED
+; Kanto gym rewards handed over (Celadon and Fuchsia keep their old flags,
+; EVENT_GOT_TM19_GIGA_DRAIN and EVENT_GOT_TM06_TOXIC)
+	const EVENT_GOT_PEWTER_GYM_REWARD
+	const EVENT_GOT_CERULEAN_GYM_REWARD
+	const EVENT_GOT_VERMILION_GYM_REWARD
+	const EVENT_GOT_SAFFRON_GYM_REWARD
+	const EVENT_GOT_SEAFOAM_GYM_REWARD
+	const EVENT_GOT_VIRIDIAN_GYM_REWARD
 
 	const_next 2048
 NUM_EVENTS EQU const_value ; 800

@@ -1,8 +1,14 @@
-; Randomized Gym TM Rewards
+; Randomized Gym Rewards
+; Each Johto gym gives one of four rewards, rolled once per save: three TMs
+; or the held item that powers up the gym's type (see GymTMPools).
 ; Called via callasm from map scripts, so can be in any bank.
 ; Init flag: bit 7 of wGymTeamChoices2. Bits 6-4 = weird tree choice (0-4).
 ; wGymTMChoices byte 0: bits 7-6 = Morty, bits 5-4 = Whitney, bits 3-2 = Bugsy, bits 1-0 = Falkner
 ; wGymTMChoices byte 1: bits 7-6 = Clair, bits 5-4 = Pryce, bits 3-2 = Jasmine, bits 1-0 = Chuck
+
+; Gift salts (see GiftRoll): 1-5 are the one-off gifts further down; the
+; Kanto gym rewards take 6-13, one per gym.
+KANTO_GYM_GIFT_SALT EQU 6
 
 InitGymTMs:
 	ld a, [wGymTeamChoices2]
@@ -11,12 +17,12 @@ InitGymTMs:
 
 	; Byte 0: 4 gyms (Morty/Whitney/Bugsy/Falkner)
 	ld c, 4
-	call BuildRandomByte
+	call BuildRandomByte4
 	ld [wGymTMChoices], a
 
 	; Byte 1: 4 gyms (Clair/Pryce/Jasmine/Chuck)
 	ld c, 4
-	call BuildRandomByte
+	call BuildRandomByte4
 	ld [wGymTMChoices + 1], a
 
 	; Set init flag
@@ -25,11 +31,18 @@ InitGymTMs:
 	ld [wGymTeamChoices2], a
 	ret
 
+BuildRandomByte4:
+; Same as BuildRandomByte with values 0-3, for the four-entry reward pools.
+	ld d, 4
+	jr BuildRandomByte.got_range
+
 BuildRandomByte:
-; Build a byte with c packed 2-bit random values (0-2).
+; Build a byte with c packed 2-bit random values (0-2). Clobbers d.
 ; DelayFrame between draws: back-to-back Random calls advance the seed
 ; by a near-constant rDIV delta, correlating the packed fields. A frame
 ; apart, the VBlank RNG stir makes each draw independent.
+	ld d, 3
+.got_range
 	xor a
 	ld b, a
 .loop:
@@ -38,7 +51,7 @@ BuildRandomByte:
 	rlca
 	ld b, a
 	call DelayFrame
-	ld a, 3
+	ld a, d
 	call RandomRange
 	or b
 	ld b, a
@@ -46,10 +59,14 @@ BuildRandomByte:
 	jr nz, .loop
 	ret
 
+PUSHS
+SECTION "Gym Rewards", ROMX
+
 GetGymTM::
 ; Input: wScriptVar = gym index (1-8).
-; Output: wScriptVar = TM item constant.
-	call InitGymTMs
+; Output: wScriptVar = this save's reward from that gym: a TM, or the gym
+; type's held item.
+	farcall InitGymTMs
 	ld a, [wScriptVar]
 	dec a               ; 0-based gym index (0-7)
 	push af             ; save for table lookup
@@ -73,32 +90,93 @@ GetGymTM::
 	rrca
 	jr .shift
 .done:
-	and %00000011       ; 2-bit TM pool index (0-2)
-	; Look up TM: offset = gym_index * 3 + pool_index
+	and %00000011       ; 2-bit pool index (0-3)
 	ld c, a
 	pop af              ; a = 0-based gym index
-	ld b, a
+	ld hl, GymTMPools
+	; fallthrough
+
+GymRewardFromPool:
+; a = 0-based gym index, c = pool index (0-3), hl = pool table.
+; Output: wScriptVar = the reward.
 	add a, a
-	add a, b            ; a = gym_index * 3
+	add a, a            ; gym_index * 4
 	add a, c            ; + pool_index
 	ld e, a
 	ld d, 0
-	ld hl, GymTMPools
 	add hl, de
 	ld a, [hl]
 	ld [wScriptVar], a
 	ret
 
+GymRewardIsHeldItem::
+; Input: wScriptVar = gym index (1-8).
+; Output: wScriptVar = TRUE if this save's reward from that gym is the held
+; item, FALSE if it is one of the TMs.
+	call GetGymTM
+	; fallthrough
+
+RewardIsHeldItem:
+; wScriptVar = an item -> TRUE if it is not a TM or HM.
+	ld a, [wScriptVar]
+	cp TM01
+	ld a, FALSE
+	jr nc, .done
+	inc a ; TRUE
+.done
+	ld [wScriptVar], a
+	ret
+
+GetKantoGymReward::
+; Input: wScriptVar = Kanto gym index (1 Pewter, 2 Cerulean, 3 Vermilion,
+; 4 Celadon, 5 Fuchsia, 6 Saffron, 7 Seafoam, 8 Viridian).
+; Output: wScriptVar = this save's reward from that gym.
+; There is no saved WRAM left for these rolls, so they come from the trainer
+; IDs like the other gifts (GiftRoll): fixed for a save, different per gym.
+	ld a, [wScriptVar]
+	add KANTO_GYM_GIFT_SALT - 1
+	ld b, a
+	ld c, 4
+	farcall GiftRollFar ; b = 0-3
+	ld c, b
+	ld a, [wScriptVar]
+	dec a
+	ld hl, KantoGymRewardPools
+	jr GymRewardFromPool
+
+KantoGymRewardIsHeldItem::
+; Input: wScriptVar = Kanto gym index (1-8).
+; Output: wScriptVar = TRUE if this save's reward from that gym is the held
+; item, FALSE if it is one of the TMs.
+	call GetKantoGymReward
+	jr RewardIsHeldItem
+
 GymTMPools:
-; 3 TMs per gym, 8 gyms
-	db TM_MUD_SLAP,      TM_SKY_ATTACK,  TM_ROAR         ; Falkner
-	db TM_FURY_CUTTER,   TM_MEGA_DRAIN,  TM_HIDDEN_POWER  ; Bugsy
-	db TM_ATTRACT,       TM_BODY_SLAM,   TM_TRI_ATTACK    ; Whitney
-	db TM_SHADOW_BALL,   TM_DREAM_EATER, TM_NIGHTMARE     ; Morty
-	db TM_DYNAMICPUNCH,  TM_COUNTER,     TM_SUBMISSION    ; Chuck
-	db TM_IRON_TAIL,     TM_STEEL_WING,  TM_ROCK_SLIDE    ; Jasmine
-	db TM_ICY_WIND,      TM_SUBSTITUTE,  TM_REFLECT       ; Pryce
-	db TM_DRAGONBREATH,  TM_DRAGON_RAGE, TM_THUNDER_WAVE  ; Clair
+; 3 TMs and the type's held item per gym, 8 gyms. The pool belongs to the
+; gym, so an exchange guest hands out the same four.
+; Dragon uses DRAGON_SCALE: DRAGON_FANG has no held effect in this ROM.
+	db TM_MUD_SLAP,      TM_SKY_ATTACK,  TM_ROAR,         SHARP_BEAK    ; Falkner
+	db TM_FURY_CUTTER,   TM_MEGA_DRAIN,  TM_HIDDEN_POWER, SILVERPOWDER  ; Bugsy
+	db TM_ATTRACT,       TM_BODY_SLAM,   TM_TRI_ATTACK,   PINK_BOW      ; Whitney
+	db TM_SHADOW_BALL,   TM_DREAM_EATER, TM_NIGHTMARE,    SPELL_TAG     ; Morty
+	db TM_DYNAMICPUNCH,  TM_COUNTER,     TM_SUBMISSION,   BLACKBELT_I   ; Chuck
+	db TM_IRON_TAIL,     TM_STEEL_WING,  TM_ROCK_SLIDE,   METAL_COAT    ; Jasmine
+	db TM_ICY_WIND,      TM_SUBSTITUTE,  TM_REFLECT,      NEVERMELTICE  ; Pryce
+	db TM_DRAGONBREATH,  TM_DRAGON_RAGE, TM_THUNDER_WAVE, DRAGON_SCALE  ; Clair
+
+KantoGymRewardPools:
+; Same shape for the Kanto gyms, in badge order. Viridian has no type of its
+; own under Blue, so it keeps the Earth Badge's Ground theme.
+	db TM_ROCK_SLIDE,    TM_SANDSTORM,   TM_EXPLOSION,    HARD_STONE    ; Pewter
+	db TM_BUBBLEBEAM,    TM_RAIN_DANCE,  TM_BLIZZARD,     MYSTIC_WATER  ; Cerulean
+	db TM_THUNDER,       TM_ZAP_CANNON,  TM_THUNDERPUNCH, MAGNET        ; Vermilion
+	db TM_GIGA_DRAIN,    TM_SOLARBEAM,   TM_SWEET_SCENT,  MIRACLE_SEED  ; Celadon
+	db TM_TOXIC,         TM_SLUDGE_BOMB, TM_DOUBLE_TEAM,  POISON_BARB   ; Fuchsia
+	db TM_PSYCHIC_M,     TM_PSYCH_UP,    TM_PSYWAVE,      TWISTEDSPOON  ; Saffron
+	db TM_FIRE_BLAST,    TM_FIRE_PUNCH,  TM_SUNNY_DAY,    CHARCOAL      ; Seafoam
+	db TM_EARTHQUAKE,    TM_DIG,         TM_HYPER_BEAM,   SOFT_SAND     ; Viridian
+
+POPS
 
 ; --- Randomized Scaled Gym Teams (Chuck, Jasmine, Pryce) ---
 
@@ -192,6 +270,14 @@ _LoadScaledGymTrainer:
 ; The gift picks below are derived from the save's trainer ID and hidden ID
 ; rather than drawn live, so a gift is the same every time on one save and
 ; can't be rerolled by reloading. No saved memory is used.
+GiftRollFar::
+; GiftRoll for a farcall, which cannot pass or return a.
+; Input: b = gift salt, c = range. Output: b = 0..c-1.
+	ld a, b
+	call GiftRoll
+	ld b, a
+	ret
+
 GiftRoll:
 ; Input: a = gift salt (unique per gift, nonzero), c = range.
 ; Output: a = 0..c-1. Clobbers bc, de, hl.

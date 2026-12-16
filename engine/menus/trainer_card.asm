@@ -146,6 +146,8 @@ TrainerCard_Page2_LoadGFX:
 	ld hl, vTiles2 tile $29
 	lb bc, BANK(LeaderGFX), 86
 	call Request2bpp
+	ld d, 0 ; Johto page
+	call TrainerCard_LoadGuestLeaderFaces
 	ld de, BadgeGFX
 	ld hl, vTiles0 tile $00
 	lb bc, BANK(BadgeGFX), 44
@@ -204,6 +206,8 @@ TrainerCard_Page3_LoadGFX:
 	ld hl, vTiles2 tile $29
 	lb bc, BANK(LeaderGFX2), 86
 	call Request2bpp
+	ld d, 1 ; Kanto page
+	call TrainerCard_LoadGuestLeaderFaces
 	ld de, BadgeGFX2
 	ld hl, vTiles0 tile $00
 	lb bc, BANK(BadgeGFX2), 44
@@ -316,6 +320,117 @@ TrainerCard_Page1_PrintDexCaught_GameTime:
 
 .StatusTilemap:
 	db $29, $2a, $2b, $2c, $2d, -1
+
+TrainerCard_LoadGuestLeaderFaces:
+; The card shows the leader the player actually fought. Where a gym was held
+; by its exchange guest and the player has its badge, draw the guest's face
+; over the resident's. Both face sheets use ten tiles per leader, in the same
+; slot order as the pairs; the first tile is the slot number and stays.
+; d = 0 for the Johto page, 1 for the Kanto page.
+	ld e, 0
+.loop
+	call TrainerCard_GuestLeaderShown
+	jr nc, .next
+	push de
+	ld a, e
+	add a
+	ld c, a
+	add a
+	add a
+	add c ; slot * 10
+	inc a ; skip the slot number
+	ld l, a
+	ld h, 0
+rept 4
+	add hl, hl ; * 1 tile
+endr
+	push hl
+	ld a, d
+	and a
+	ld de, LeaderGFX2 ; a Johto slot takes its guest from the Kanto sheet
+	jr z, .got_sheet
+	ld de, LeaderGFX
+.got_sheet
+	add hl, de
+	ld d, h
+	ld e, l
+	pop hl
+	ld bc, vTiles2 tile $29
+	add hl, bc
+	lb bc, BANK(LeaderGFX), 9
+	call Request2bpp
+	pop de
+.next
+	inc e
+	ld a, e
+	cp NUM_JOHTO_BADGES
+	jr nz, .loop
+	ret
+
+TrainerCard_GuestLeaderShown::
+; d = 0 for the Johto page, 1 for the Kanto page; e = face slot (0-7).
+; Returns carry if that slot's gym was held by its exchange guest and the
+; player has its badge. Without the badge the resident stays, so the card
+; never gives a swap away early. Preserves bc, de, hl.
+	push hl
+	push bc
+	push de
+	ld a, d
+	and a
+	ld a, [wKantoBadges]
+	jr nz, .got_badges
+; Johto faces 4 and 5 are Chuck and Jasmine, whose badges are bits 5 and 4.
+	ld a, e
+	cp 4
+	jr c, .johto
+	cp 6
+	jr nc, .johto
+	xor 1
+	ld e, a
+.johto
+	ld a, [wJohtoBadges]
+.got_badges
+	inc e
+.shift
+	rrca
+	dec e
+	jr nz, .shift
+	jr nc, .no
+	pop de
+	push de
+	ld hl, .SwapFlags
+	ld d, 0
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld e, a
+	ld d, [hl]
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	and a
+	jr z, .no
+	pop de
+	pop bc
+	pop hl
+	scf
+	ret
+.no
+	pop de
+	pop bc
+	pop hl
+	and a
+	ret
+
+.SwapFlags:
+	dw EVENT_GYM_PAIR_1_SWAPPED
+	dw EVENT_GYM_PAIR_2_SWAPPED
+	dw EVENT_GYM_PAIR_3_SWAPPED
+	dw EVENT_GYM_PAIR_4_SWAPPED
+	dw EVENT_GYM_PAIR_5_SWAPPED
+	dw EVENT_GYM_PAIR_6_SWAPPED
+	dw EVENT_GYM_PAIR_7_SWAPPED
+	dw EVENT_GYM_PAIR_8_SWAPPED
 
 TrainerCard_Page2_3_InitObjectsAndStrings:
 	push hl
@@ -683,15 +798,18 @@ TrainerCard_KantoBadgesOAM:
 	db $0c, $20 | (1 << 7), $24, $20
 	db $0c, $20 | (1 << 7), $24, $20
 
-	; Marshbadge
-	db $80, $18, 4
-	db $14, $20 | (1 << 7), $24, $20
-	db $14, $20 | (1 << 7), $24, $20
-
+; Entries follow the bits of wKantoBadges, so the fifth is the Soul Badge
+; (the heart, beside Janine) and the sixth the Marsh Badge (the gold disc,
+; beside Sabrina).
 	; Soulbadge
-	db $80, $38, 5
+	db $80, $18, 5
 	db $10, $20 | (1 << 7), $24, $20
 	db $10, $20 | (1 << 7), $24, $20
+
+	; Marshbadge
+	db $80, $38, 4
+	db $14, $20 | (1 << 7), $24, $20
+	db $14, $20 | (1 << 7), $24, $20
 
 	; Volcanobadge
 	db $80, $58, 6

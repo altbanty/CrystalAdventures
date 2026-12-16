@@ -1,5 +1,9 @@
 GetUnownLetter:
-; Return Unown letter in wUnownLetter based on DVs at hl
+; Return Unown letter in wUnownLetter based on DVs at hl.
+; Also set wPicVariant, since every place that is about to draw
+; a Pokémon with DVs comes through here first.
+
+	call GetPicVariant
 
 ; Take the middle 2 bits of each DV and place them in order:
 ;	atk  def  spd  spc
@@ -48,6 +52,32 @@ GetUnownLetter:
 	ld [wUnownLetter], a
 	ret
 
+GetPicVariant:
+; Decide which front sprite the DVs at hl call for: the Gold one if
+; Attack + Defense is higher than Special * 2 (Special counts twice because
+; it drives both Special Attack and Special Defense), otherwise the Silver one.
+; Preserves hl.
+	push hl
+	ld a, [hl]
+	swap a
+	and $f
+	ld b, a
+	ld a, [hli]
+	and $f
+	add b
+	ld b, a ; Attack + Defense
+	ld a, [hl]
+	and $f
+	add a ; Special * 2
+	cp b
+	ld a, PIC_VARIANT_GOLD
+	jr c, .got_variant
+	ld a, PIC_VARIANT_SILVER
+.got_variant
+	ld [wPicVariant], a
+	pop hl
+	ret
+
 GetMonFrontpic:
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
@@ -70,7 +100,10 @@ GetAnimatedFrontpic:
 	xor a
 	ldh [hBGMapMode], a
 	call _GetFrontpic
-	call GetAnimatedEnemyFrontpic
+	; Front sprite animations are switched off (see PokeAnims), so the
+	; animation frames are not loaded. To bring them back, call
+	; GetAnimatedEnemyFrontpic here, but only for Crystal's own sprites:
+	; the Gold and Silver ones have no frames.
 	pop af
 	ldh [rSVBK], a
 	ret
@@ -78,17 +111,15 @@ GetAnimatedFrontpic:
 _GetFrontpic:
 	push de
 	call GetBaseData
-	ld a, [wBasePicSize]
-	and $f
-	ld b, a
-	push bc
 	call GetFrontpicPointer
+	push bc
 	ld a, BANK(wDecompressEnemyFrontpic)
 	ldh [rSVBK], a
 	ld a, b
 	ld de, wDecompressEnemyFrontpic
 	call FarDecompress
 	pop bc
+	ld b, c
 	ld hl, wDecompressScratch
 	ld de, wDecompressEnemyFrontpic
 	call PadFrontpic
@@ -103,9 +134,13 @@ _GetFrontpic:
 	ret
 
 GetFrontpicPointer:
+; Return the front pic's bank in b, its dimension (5-7) in c
+; and its address in hl.
 	ld a, [wCurPartySpecies]
 	cp UNOWN
 	jr z, .unown
+	call GetAltFrontpicPointer
+	ret c
 	ld a, [wCurPartySpecies]
 	ld d, BANK(PokemonPicPointers)
 	jr .ok
@@ -127,9 +162,50 @@ GetFrontpicPointer:
 	ld a, d
 	call GetFarWord
 	pop bc
+	ld a, [wBasePicSize]
+	and $f
+	ld c, a
 	ret
 
-GetAnimatedEnemyFrontpic:
+GetAltFrontpicPointer:
+; If the species at wCurPartySpecies has a second front sprite and
+; wPicVariant asks for it, return carry with its bank in b, its
+; dimension in c and its address in hl. Otherwise return no carry.
+	ld a, [wPicVariant]
+	and a ; PIC_VARIANT_NONE
+	ret z
+	ld e, a
+	ld a, [wCurPartySpecies]
+	cp NUM_POKEMON + 1 ; an Egg has no entry in the table
+	jr nc, .standard
+	dec a
+	ld hl, AltPicPointers
+	ld bc, ALT_PIC_ENTRY_LENGTH
+	call AddNTimes
+	ld a, BANK(AltPicPointers)
+	call GetFarByte
+	cp e
+	jr nz, .standard
+	inc hl
+	ld a, BANK(AltPicPointers)
+	call GetFarByte
+	and $f
+	ld c, a
+	inc hl
+	ld a, BANK(AltPicPointers)
+	call GetFarByte
+	ld b, a
+	inc hl
+	ld a, BANK(AltPicPointers)
+	call GetFarWord
+	scf
+	ret
+
+.standard
+	and a
+	ret
+
+GetAnimatedEnemyFrontpic: ; unreferenced while front sprite animations are off
 	ld a, BANK(vTiles3)
 	ldh [rVBK], a
 	push hl

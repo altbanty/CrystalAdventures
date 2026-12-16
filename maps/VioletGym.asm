@@ -107,7 +107,14 @@ VioletGymFalknerScript:
 	verbosegiveitem ITEM_FROM_MEM, 1
 	iffalse .NoRoomForMudSlap
 	setevent EVENT_GOT_TM31_MUD_SLAP
+	setval 1
+	callasm GymRewardIsHeldItem
+	iffalse .RewardIsTM
+	writetext VioletGymHeldItemText
+	sjump .RewardTextDone
+.RewardIsTM:
 	writetext FalknerTMMudSlapText
+.RewardTextDone:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
@@ -271,18 +278,22 @@ ReceivedZephyrBadgeText:
 	done
 
 FalknerZephyrBadgeText:
-	text "ZEPHYRBADGE"
-	line "raises the attack"
-	cont "power of #MON."
+	text "ZEPHYRBADGE lets"
+	line "#MON use FLASH,"
 
-	para "It also enables"
-	line "#MON to use"
-
-	para "FLASH, if they"
-	line "have it, anytime."
+	para "if they have it,"
+	line "anytime."
 
 	para "Here--take this"
 	line "too."
+	done
+
+VioletGymHeldItemText:
+	text "Let a #MON hold"
+	line "that SHARP BEAK."
+
+	para "It powers up"
+	line "FLYING-type moves."
 	done
 
 FalknerTMMudSlapText:

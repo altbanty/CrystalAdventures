@@ -139,7 +139,14 @@ GoldenrodGymWhitneyScript:
 	verbosegiveitem ITEM_FROM_MEM, 1
 	iffalse .NoRoomForAttract
 	setevent EVENT_GOT_TM45_ATTRACT
+	setval 3
+	callasm GymRewardIsHeldItem
+	iffalse .RewardIsTM
+	writetext GoldenrodGymHeldItemText
+	sjump .RewardTextDone
+.RewardIsTM:
 	writetext WhitneyAttractText
+.RewardTextDone:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
@@ -359,12 +366,16 @@ PlayerReceivedPlainBadgeText:
 	done
 
 WhitneyPlainBadgeText:
-	text "PLAINBADGE boosts"
-	line "your #MON's"
-	cont "SPEED."
-
-	para "Oh, you can have"
+	text "Oh, you can have"
 	line "this too!"
+	done
+
+GoldenrodGymHeldItemText:
+	text "Let a #MON hold"
+	line "that PINK BOW."
+
+	para "It powers up"
+	line "NORMAL-type moves."
 	done
 
 WhitneyAttractText:

@@ -72,19 +72,44 @@ PewterGymBrockScript:
 	checkevent EVENT_GYM_PAIR_1_SWAPPED
 	iftrue .GuestBadgeSpeech
 	writetext BrockBoulderBadgeText
-	waitbutton
-	closetext
-	jumpstd KantoLevelCapUpdateScript
-	end
-
+	sjump .BadgeSpeechDone
 .GuestBadgeSpeech:
 	writetext FalknerGuestBadgeSpeechText
-	waitbutton
+.BadgeSpeechDone:
+	promptbutton
+	scall .Reward
 	closetext
 	jumpstd KantoLevelCapUpdateScript
+
+; The gym's reward: one of three TMs or the type's held item, fixed per save
+; (GetKantoGymReward). It is offered again on later visits until it is taken,
+; so a save that already holds this badge collects it by talking.
+.Reward:
+	checkevent EVENT_GOT_PEWTER_GYM_REWARD
+	iftrue .RewardDone
+	checkevent EVENT_GYM_PAIR_1_SWAPPED
+	iftrue .GuestRewardText
+	writetext BrockRewardText
+	sjump .GiveReward
+.GuestRewardText:
+	writetext FalknerGuestRewardText
+.GiveReward:
+	promptbutton
+	setval 1
+	callasm GetKantoGymReward
+	verbosegiveitem ITEM_FROM_MEM, 1
+	iffalse .RewardDone
+	setevent EVENT_GOT_PEWTER_GYM_REWARD
+	setval 1
+	callasm KantoGymRewardIsHeldItem
+	iffalse .RewardDone
+	writetext PewterGymHeldItemText
+	waitbutton
+.RewardDone:
 	end
 
 .FightDone:
+	scall .Reward
 	checkevent EVENT_ELITE_4_REMATCH
 	iffalse .NotBeatE4Rematch
 	checkevent EVENT_GYM_PAIR_1_SWAPPED
@@ -217,6 +242,25 @@ ReceivedBoulderBadgeText:
 	line "BOULDERBADGE."
 	done
 
+BrockRewardText:
+	text "BROCK: Here, take"
+	line "this with you too."
+	done
+
+FalknerGuestRewardText:
+	text "FALKNER: BROCK"
+	line "left this for the"
+	cont "winner. Take it."
+	done
+
+PewterGymHeldItemText:
+	text "Let a #MON hold"
+	line "that HARD STONE."
+
+	para "It powers up"
+	line "ROCK-type moves."
+	done
+
 BrockBoulderBadgeText:
 	text "BROCK: <PLAY_G>,"
 	line "thanks. I enjoyed"
@@ -224,12 +268,6 @@ BrockBoulderBadgeText:
 	para "battling you, even"
 	line "though I am a bit"
 	cont "upset."
-
-	para "That BOULDERBADGE"
-	line "will make your"
-
-	para "#MON even more"
-	line "powerful."
 	done
 
 BrockFightDoneText:
@@ -334,10 +372,6 @@ PewterGymGuideWinText:
 FalknerGuestBadgeSpeechText:
 	text "FALKNER: A fine"
 	line "battle. Thank you."
-
-	para "The BOULDERBADGE"
-	line "will strengthen"
-	cont "your #MON."
 	done
 
 FalknerGuestIntroText:

@@ -66,15 +66,28 @@ PokeAnims:
 	dw .Egg1
 	dw .Egg2
 
-.Slow:   pokeanim StereoCry, Setup2, Play
-.Normal: pokeanim StereoCry, Setup, Play
-.Menu:   pokeanim CryNoWait, Setup, Play, SetWait, Wait, Idle, Play
-.Trade:  pokeanim Idle, Play2, Idle, Play, SetWait, Wait, Cry, Setup, Play
-.Evolve: pokeanim Idle, Play, SetWait, Wait, CryNoWait, Setup, Play
-.Hatch:  pokeanim Idle, Play, CryNoWait, Setup, Play, SetWait, Wait, Idle, Play
-.HOF:    pokeanim CryNoWait, Setup, Play, SetWait, Wait, Idle, Play
-.Egg1:   pokeanim Setup, Play
-.Egg2:   pokeanim Idle, Play
+; Front sprite animations are switched off, because the Gold and Silver
+; sprites a Pokémon's DVs can call for have no animation frames. Each entry
+; keeps its cry and pauses and drops its Setup/Idle/Play steps.
+; The original entries, for when animations come back:
+;.Slow:   pokeanim StereoCry, Setup2, Play
+;.Normal: pokeanim StereoCry, Setup, Play
+;.Menu:   pokeanim CryNoWait, Setup, Play, SetWait, Wait, Idle, Play
+;.Trade:  pokeanim Idle, Play2, Idle, Play, SetWait, Wait, Cry, Setup, Play
+;.Evolve: pokeanim Idle, Play, SetWait, Wait, CryNoWait, Setup, Play
+;.Hatch:  pokeanim Idle, Play, CryNoWait, Setup, Play, SetWait, Wait, Idle, Play
+;.HOF:    pokeanim CryNoWait, Setup, Play, SetWait, Wait, Idle, Play
+;.Egg1:   pokeanim Setup, Play
+;.Egg2:   pokeanim Idle, Play
+.Slow:   pokeanim StereoCry, WaitCry
+.Normal: pokeanim StereoCry, WaitCry
+.Menu:   pokeanim CryNoWait
+.Trade:  pokeanim SetWait, Wait, Cry, WaitCry
+.Evolve: pokeanim SetWait, Wait, CryNoWait, WaitCry
+.Hatch:  pokeanim CryNoWait, WaitCry
+.HOF:    pokeanim CryNoWait, WaitCry
+.Egg1:   pokeanim
+.Egg2:   pokeanim
 
 AnimateFrontpic:
 	call AnimateMon_CheckIfPokemon
@@ -146,6 +159,7 @@ PokeAnim_SetupCommands:
 	add_setup_command PokeAnim_Cry
 	add_setup_command PokeAnim_CryNoWait
 	add_setup_command PokeAnim_StereoCry
+	add_setup_command PokeAnim_WaitCry
 
 PokeAnim_SetWait:
 	ld a, 18
@@ -248,6 +262,14 @@ PokeAnim_StereoCry:
 	ld [wCryTracks], a
 	ld a, [wPokeAnimSpecies]
 	call PlayStereoCry2
+	ld a, [wPokeAnimSceneIndex]
+	inc a
+	ld [wPokeAnimSceneIndex], a
+	ret
+
+PokeAnim_WaitCry:
+; Let the cry finish, as the animation used to give it time to.
+	call WaitSFX
 	ld a, [wPokeAnimSceneIndex]
 	inc a
 	ld [wPokeAnimSceneIndex], a

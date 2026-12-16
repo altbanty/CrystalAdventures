@@ -121,6 +121,12 @@ CianwoodGymChuckScript:
 	verbosegiveitem ITEM_FROM_MEM, 1
 	iffalse .BagFull
 	setevent EVENT_GOT_TM01_DYNAMICPUNCH
+	setval 5
+	callasm GymRewardIsHeldItem
+	iffalse .RewardIsTM
+	writetext CianwoodGymHeldItemText
+	sjump .AfterTMText
+.RewardIsTM:
 	checkevent EVENT_GYM_PAIR_5_SWAPPED
 	iftrue .GuestTMText
 	writetext ChuckExplainTMText
@@ -318,14 +324,17 @@ GetStormBadgeText:
 	done
 
 ChuckExplainBadgeText:
-	text "STORMBADGE makes"
-	line "FIGHTING-type"
-
-	para "moves a little"
-	line "stronger."
-
-	para "Here, take this"
+	text "Here, take this"
 	line "too!"
+	done
+
+CianwoodGymHeldItemText:
+	text "Let a #MON hold"
+	line "that BLACKBELT."
+
+	para "It powers up"
+	line "FIGHTING-type"
+	cont "moves."
 	done
 
 ChuckExplainTMText:

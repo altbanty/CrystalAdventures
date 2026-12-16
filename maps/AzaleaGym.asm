@@ -106,7 +106,14 @@ AzaleaGymBugsyScript:
 	verbosegiveitem ITEM_FROM_MEM, 1
 	iffalse .NoRoomForFuryCutter
 	setevent EVENT_GOT_TM49_FURY_CUTTER
+	setval 2
+	callasm GymRewardIsHeldItem
+	iffalse .RewardIsTM
+	writetext AzaleaGymHeldItemText
+	sjump .RewardTextDone
+.RewardIsTM:
 	writetext BugsyText_FuryCutterSpeech
+.RewardTextDone:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
@@ -318,6 +325,14 @@ BugsyText_HiveBadgeSpeech:
 
 	para "Here, I also want"
 	line "you to have this."
+	done
+
+AzaleaGymHeldItemText:
+	text "Let a #MON hold"
+	line "that SILVERPOWDER."
+
+	para "It powers up"
+	line "BUG-type moves."
 	done
 
 BugsyText_FuryCutterSpeech:

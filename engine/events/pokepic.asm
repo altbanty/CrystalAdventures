@@ -8,6 +8,7 @@ Pokepic::
 	call GetSGBLayout
 	xor a
 	ldh [hBGMapMode], a
+	ld [wPicVariant], a ; PIC_VARIANT_NONE
 	ld a, [wCurPartySpecies]
 	ld [wCurSpecies], a
 	call GetBaseData

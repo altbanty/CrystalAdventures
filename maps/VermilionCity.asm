@@ -233,8 +233,8 @@ VermilionCityBadgeGuyBattleEdgeText:
 	line "edge in battle."
 
 	para "I'm sure the KANTO"
-	line "GYM BADGES will"
-	cont "help you."
+	line "GYM LEADERS will"
+	cont "test you."
 	done
 
 VermilionCitySignText:

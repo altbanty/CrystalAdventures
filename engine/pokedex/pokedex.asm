@@ -3216,6 +3216,8 @@ Pokedex_LoadSelectedMonTiles:
 	jr z, .QuestionMark
 	ld a, [wFirstUnownSeen]
 	ld [wUnownLetter], a
+	xor a ; PIC_VARIANT_NONE
+	ld [wPicVariant], a
 	ld a, [wTempSpecies]
 	ld [wCurPartySpecies], a
 	call GetBaseData
@@ -3450,6 +3452,8 @@ _NewPokedexEntry:
 	farcall DisplayDexEntry
 	call EnableLCD
 	call WaitBGMap
+	xor a ; PIC_VARIANT_NONE: the Pokédex always shows Crystal's sprite
+	ld [wPicVariant], a
 	call GetBaseData
 	ld de, vTiles2
 	predef GetMonFrontpic

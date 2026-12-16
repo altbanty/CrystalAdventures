@@ -80,19 +80,44 @@ SeafoamGymBlaineScript:
 	checkevent EVENT_GYM_PAIR_7_SWAPPED
 	iftrue .GuestAfterBattle
 	writetext BlaineAfterBattleText
-	waitbutton
-	closetext
-	jumpstd KantoLevelCapUpdateScript
-	end
-
+	sjump .BadgeSpeechDone
 .GuestAfterBattle:
 	writetext PryceGuestAfterBattleText
-	waitbutton
+.BadgeSpeechDone:
+	promptbutton
+	scall .Reward
 	closetext
 	jumpstd KantoLevelCapUpdateScript
+
+; The gym's reward: one of three TMs or the type's held item, fixed per save
+; (GetKantoGymReward). It is offered again on later visits until it is taken,
+; so a save that already holds this badge collects it by talking.
+.Reward:
+	checkevent EVENT_GOT_SEAFOAM_GYM_REWARD
+	iftrue .RewardDone
+	checkevent EVENT_GYM_PAIR_7_SWAPPED
+	iftrue .GuestRewardText
+	writetext BlaineRewardText
+	sjump .GiveReward
+.GuestRewardText:
+	writetext PryceGuestRewardText
+.GiveReward:
+	promptbutton
+	setval 7
+	callasm GetKantoGymReward
+	verbosegiveitem ITEM_FROM_MEM, 1
+	iffalse .RewardDone
+	setevent EVENT_GOT_SEAFOAM_GYM_REWARD
+	setval 7
+	callasm KantoGymRewardIsHeldItem
+	iffalse .RewardDone
+	writetext SeafoamGymHeldItemText
+	waitbutton
+.RewardDone:
 	end
 
 .FightDone:
+	scall .Reward
 	checkevent EVENT_ELITE_4_REMATCH
 	iffalse .NotBeatE4Rematch
 	checkevent EVENT_GYM_PAIR_7_SWAPPED
@@ -220,6 +245,25 @@ BlaineWinLossText:
 ReceivedVolcanoBadgeText:
 	text "<PLAYER> received"
 	line "VOLCANOBADGE."
+	done
+
+BlaineRewardText:
+	text "BLAINE: Hah! Take"
+	line "this too, hotshot!"
+	done
+
+PryceGuestRewardText:
+	text "PRYCE: BLAINE left"
+	line "this for the one"
+	cont "who won. Take it."
+	done
+
+SeafoamGymHeldItemText:
+	text "Let a #MON hold"
+	line "that CHARCOAL."
+
+	para "It powers up"
+	line "FIRE-type moves."
 	done
 
 BlaineAfterBattleText:

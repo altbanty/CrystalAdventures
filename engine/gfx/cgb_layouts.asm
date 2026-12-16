@@ -953,24 +953,9 @@ _CGB_TrainerCard:
 	ld a, FALKNER ; KRIS
 	call GetTrainerPalettePointer
 	call LoadPalette_White_Col1_Col2_Black
-	ld a, BUGSY
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, WHITNEY
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, MORTY
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, CHUCK
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, JASMINE
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, PRYCE
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
+	ld b, 0 ; Johto page
+	ld hl, CardLeaderPalettes_Johto
+	call LoadCardLeaderPalettes
 	ld hl, .JohtoBadgePalettes
 	ld bc, 8 palettes
 	ld a, BANK(wOBPals1)
@@ -999,9 +984,11 @@ _CGB_TrainerCard:
 	; top-right corner still uses the border's palette
 	hlcoord 18, 1, wAttrmap
 	ld [hl], $1
+	lb de, 0, 0
+	lb bc, $1, $0 ; falkner / guest brock in chris's colors
+	call CardGuestPalette
 	hlcoord 3, 10, wAttrmap
 	lb bc, 3, 3
-	ld a, $1 ; falkner
 	call FillBoxCGB
 	hlcoord 7, 10, wAttrmap
 	lb bc, 3, 3
@@ -1053,6 +1040,75 @@ _CGB_TrainerCard:
 .JohtoBadgePalettes:
 INCLUDE "gfx/trainer_card/johto_badges.pal"
 
+LoadCardLeaderPalettes:
+; Load palettes 2-7 of a trainer card badge page.
+; b = page (0 Johto, 1 Kanto), hl = six rows of: face slot, resident class,
+; guest class. de = destination in wBGPals1.
+; A face drawn as its exchange guest (TrainerCard_GuestLeaderShown) takes the
+; guest's colors. Slot -1 marks a palette two faces share, which never changes.
+	ld c, 6
+.loop
+	push bc
+	push de
+	ld d, b
+	ld a, [hli]
+	ld e, a
+	ld a, [hli]
+	ld b, a
+	ld a, [hli]
+	ld c, a
+	ld a, e
+	inc a
+	jr z, .resident
+	push bc
+	push hl
+	farcall TrainerCard_GuestLeaderShown
+	pop hl
+	pop bc
+	jr nc, .resident
+	ld b, c
+.resident
+	ld a, b
+	pop de
+	push hl
+	call GetTrainerPalettePointer
+	call LoadPalette_White_Col1_Col2_Black
+	pop hl
+	pop bc
+	dec c
+	jr nz, .loop
+	ret
+
+; Palettes 0 (Chris's) and 1 (Falkner's, also Kris's and the card border's)
+; are fixed, and Lt. Surge's is shared with Erika. A guest in one of those
+; slots borrows the closest fixed palette instead (CardGuestPalette).
+CardGuestPalette:
+; d = page, e = face slot, b = the slot's usual palette, c = the palette to
+; use when its exchange guest is drawn there. Returns the one to use in a.
+	push hl
+	farcall TrainerCard_GuestLeaderShown
+	pop hl
+	ld a, b
+	ret nc
+	ld a, c
+	ret
+
+CardLeaderPalettes_Johto:
+	db 1, BUGSY,   MISTY
+	db 2, WHITNEY, LT_SURGE
+	db 3, MORTY,   ERIKA
+	db 4, CHUCK,   JANINE
+	db 5, JASMINE, SABRINA
+	db 6, PRYCE,   BLAINE
+
+CardLeaderPalettes_Kanto:
+	db 0,  BROCK,    FALKNER
+	db -1, LT_SURGE, LT_SURGE ; Lt. Surge's and Erika's slots
+	db 5,  SABRINA,  JASMINE
+	db 4,  JANINE,   CHUCK
+	db 6,  BLAINE,   PRYCE
+	db 7,  BLUE,     CLAIR
+
 _CGB_TrainerCardKanto:
 	ld de, wBGPals1
 	xor a ; CHRIS & MISTY
@@ -1061,24 +1117,9 @@ _CGB_TrainerCardKanto:
 	ld a, FALKNER ; KRIS
 	call GetTrainerPalettePointer
 	call LoadPalette_White_Col1_Col2_Black
-	ld a, BROCK
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, LT_SURGE ; ERIKA
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, SABRINA
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, JANINE
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, BLAINE
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
-	ld a, BLUE
-	call GetTrainerPalettePointer
-	call LoadPalette_White_Col1_Col2_Black
+	ld b, 1 ; Kanto page
+	ld hl, CardLeaderPalettes_Kanto
+	call LoadCardLeaderPalettes
 	ld hl, .KantoBadgePalettes
 	ld bc, 8 palettes
 	ld a, BANK(wOBPals1)
@@ -1107,25 +1148,31 @@ _CGB_TrainerCardKanto:
 	lb bc, 3, 3
 	ld a, $2 ; brock
 	call FillBoxCGB
+	lb de, 1, 1
+	lb bc, $0, $3 ; misty in chris's colors / guest bugsy in lt.surge's
+	call CardGuestPalette
 	hlcoord 7, 10, wAttrmap
 	lb bc, 3, 3
-	ld a, $0 ; misty / chris
 	call FillBoxCGB
+	lb de, 1, 2
+	lb bc, $3, $0 ; lt.surge / guest whitney in chris's colors
+	call CardGuestPalette
 	hlcoord 11, 10, wAttrmap
 	lb bc, 3, 3
-	ld a, $3 ; lt.surge / erika
 	call FillBoxCGB
+	lb de, 1, 3
+	lb bc, $3, $1 ; erika in lt.surge's colors / guest morty in falkner's
+	call CardGuestPalette
 	hlcoord 15, 10, wAttrmap
 	lb bc, 3, 3
-	ld a, $3 ; erika / lt.surge
 	call FillBoxCGB
 	hlcoord 3, 13, wAttrmap
 	lb bc, 3, 3
-	ld a, $5 ; sabrina
+	ld a, $5 ; janine
 	call FillBoxCGB
 	hlcoord 7, 13, wAttrmap
 	lb bc, 3, 3
-	ld a, $4 ; janine
+	ld a, $4 ; sabrina
 	call FillBoxCGB
 	hlcoord 11, 13, wAttrmap
 	lb bc, 3, 3

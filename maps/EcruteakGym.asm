@@ -118,7 +118,14 @@ EcruteakGymMortyScript:
 	verbosegiveitem ITEM_FROM_MEM, 1
 	iffalse .NoRoomForShadowBall
 	setevent EVENT_GOT_TM30_SHADOW_BALL
+	setval 4
+	callasm GymRewardIsHeldItem
+	iffalse .RewardIsTM
+	writetext EcruteakGymHeldItemText
+	sjump .RewardTextDone
+.RewardIsTM:
 	writetext MortyText_ShadowBallSpeech
+.RewardTextDone:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
@@ -347,12 +354,16 @@ Text_ReceivedFogBadge:
 	done
 
 MortyText_FogBadgeSpeech:
-	text "FOGBADGE makes"
-	line "GHOST-type moves"
-	cont "a little stronger."
-
-	para "I want you to have"
+	text "I want you to have"
 	line "this too."
+	done
+
+EcruteakGymHeldItemText:
+	text "Let a #MON hold"
+	line "that SPELL TAG."
+
+	para "It powers up"
+	line "GHOST-type moves."
 	done
 
 MortyText_ShadowBallSpeech:

@@ -154,8 +154,8 @@ SupernerdTomBeatenText:
 	done
 
 SupernerdTomAfterBattleText:
-	text "GYM BADGES give"
-	line "you advantages in"
+	text "GYM BADGES are"
+	line "proof of skill in"
 	cont "battles."
 	done
 

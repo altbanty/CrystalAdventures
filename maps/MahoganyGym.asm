@@ -99,6 +99,12 @@ MahoganyGymPryceScript:
 	verbosegiveitem ITEM_FROM_MEM, 1
 	iffalse MahoganyGym_NoRoomForIcyWind
 	setevent EVENT_GOT_TM16_ICY_WIND
+	setval 7
+	callasm GymRewardIsHeldItem
+	iffalse .RewardIsTM
+	writetext MahoganyGymHeldItemText
+	sjump .AfterTMText
+.RewardIsTM:
 	checkevent EVENT_GYM_PAIR_7_SWAPPED
 	iftrue .GuestTMText
 	writetext PryceText_IcyWindSpeech
@@ -323,17 +329,23 @@ Text_ReceivedGlacierBadge:
 	done
 
 PryceText_GlacierBadgeSpeech:
-	text "That BADGE will"
-	line "raise the SPECIAL"
-	cont "stats of #MON."
+	text "That BADGE lets"
+	line "your #MON use"
 
-	para "It also lets your"
-	line "#MON use WHIRL-"
-	cont "POOL to get across"
-	cont "real whirlpools."
+	para "WHIRLPOOL to get"
+	line "across real"
+	cont "whirlpools."
 
 	para "And this… This is"
 	line "a gift from me!"
+	done
+
+MahoganyGymHeldItemText:
+	text "Let a #MON hold"
+	line "that NEVERMELTICE."
+
+	para "It powers up"
+	line "ICE-type moves."
 	done
 
 PryceText_IcyWindSpeech:

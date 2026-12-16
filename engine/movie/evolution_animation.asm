@@ -54,6 +54,12 @@ EvolutionAnimation:
 	ld c, FALSE
 	call .GetSGBLayout
 
+	; The evolving mon's DVs choose which front sprites are shown.
+	ld a, [wCurPartyMon]
+	ld hl, wPartyMon1DVs
+	call GetPartyLocation
+	predef GetUnownLetter
+
 	ld a, [wEvolutionOldSpecies]
 	ld [wCurPartySpecies], a
 	ld [wCurSpecies], a

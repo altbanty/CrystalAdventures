@@ -196,3 +196,57 @@ levels per event already done.
 
 ### Surf and Strength without badges (`engine/events/overworld.asm`)
 - [ ] With no Fog or Plain Badge, surf across water and push a boulder.
+
+### Gym rewards (`engine/events/gym_tms.asm`, `GymTMPools`, `KantoGymRewardPools`)
+Every gym gives one of four rewards, fixed per save: three TMs or the held
+item for its type. Johto saves that have already rolled keep their TM. Kanto
+rolls come from the trainer IDs, so they are fixed from the start of a save.
+
+- [ ] On a new game, beat gyms until one hands over a held item instead of a
+      TM (about one gym in four). The leader should explain what it boosts.
+- [ ] Reload and beat the same gym again. The reward should be the same.
+- [ ] Beat a Kanto gym. The leader hands over the reward right after the
+      badge, in the same conversation.
+- [ ] On a save that already holds a Kanto badge, talk to that leader. They
+      should hand over the reward once, then talk as before.
+- [ ] Beat Blue (or guest Clair) in Viridian Gym: the after-battle speech and
+      the reward follow the badge, and the gym guide then congratulates you.
+
+### Badges give no boosts (`engine/battle/core.asm`, `engine/battle/misc.asm`)
+The badge stat boosts and badge type boosts are gone, with the lines of
+dialogue that promised them.
+
+- [ ] With several badges, compare a party Pokemon's stats on the stats
+      screen with a battle: damage dealt and taken should match a calculator
+      with no badge bonus.
+- [ ] Badge speeches no longer mention ATTACK, DEFENSE, SPEED, SPECIAL or
+      stronger moves (Falkner, Whitney, Morty, Chuck, Jasmine, Pryce, Brock,
+      Surge, Sabrina and their guests).
+
+### Trainer card shows the leader you fought (`engine/menus/trainer_card.asm`)
+On the two badge pages, a gym that was held by its exchange guest shows the
+guest's face once you have its badge. Without the badge the resident's face
+stays, so the card does not reveal a swap early.
+
+- [ ] Beat a gym held by a guest, open the trainer card and check that the
+      guest's face is beside that badge.
+- [ ] Gyms you have not beaten still show their usual leader.
+
+### Gold and Silver sprites by DVs (`engine/gfx/load_pics.asm`)
+Each Pokemon shows one of two front sprites, chosen by its DVs: the Gold one
+if Attack + Defense is higher than Special x 2, otherwise the Silver one.
+Crystal's own sprite stands in for whichever version it was based on, and the
+other version's sprite comes from `gfx/pokemon/*/front_gold.png` or
+`front_silver.png` (table in `data/pokemon/alt_pic_pointers.asm`). Front sprite
+animations are switched off everywhere so both versions behave the same.
+
+- [ ] Catch several of one species and compare them on the stats screen: both
+      sprites should turn up, and each Pokemon keeps the same one in battle,
+      in the PC, on the stats screen and when it evolves.
+- [ ] Wild and trainer Pokemon appear with their cry and no animation, and the
+      battle carries on normally.
+- [ ] The Pokedex always shows Crystal's sprite, including the new-entry page
+      after a catch.
+- [ ] Hatch an egg, trade with an NPC and enter the Hall of Fame: the sprite
+      shows, the cry plays and nothing hangs.
+- [ ] Unown and Eggs look as before.

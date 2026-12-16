@@ -72,26 +72,40 @@ CeladonGymErikaScript:
 	writetext PlayerReceivedRainbowBadgeText
 	playsound SFX_GET_BADGE
 	waitsfx
-	closetext
 	setflag ENGINE_RAINBOWBADGE
+	scall .Reward
+	closetext
 	jumpstd KantoLevelCapUpdateScript
-	opentext
-.FightDone:
+
+; The gym's reward: one of three TMs or the type's held item, fixed per save
+; (GetKantoGymReward). It is offered again on later visits until it is taken,
+; so a save that already holds this badge collects it by talking.
+.Reward:
 	checkevent EVENT_GOT_TM19_GIGA_DRAIN
-	iftrue .GotGigaDrain
+	iftrue .RewardDone
 	checkevent EVENT_GYM_PAIR_4_SWAPPED
-	iftrue .GuestTMText
+	iftrue .GuestRewardText
 	writetext ErikaExplainTMText
-	promptbutton
-	sjump .GiveTM
-.GuestTMText:
+	sjump .GiveReward
+.GuestRewardText:
 	writetext MortyGuestTMText
+.GiveReward:
 	promptbutton
-.GiveTM:
-	verbosegiveitem TM_GIGA_DRAIN
-	iffalse .GotGigaDrain
+	setval 4
+	callasm GetKantoGymReward
+	verbosegiveitem ITEM_FROM_MEM, 1
+	iffalse .RewardDone
 	setevent EVENT_GOT_TM19_GIGA_DRAIN
-.GotGigaDrain:
+	setval 4
+	callasm KantoGymRewardIsHeldItem
+	iffalse .RewardDone
+	writetext CeladonGymHeldItemText
+	waitbutton
+.RewardDone:
+	end
+
+.FightDone:
+	scall .Reward
 	checkevent EVENT_ELITE_4_REMATCH
 	iffalse .NotBeatE4Rematch
 	checkevent EVENT_GYM_PAIR_4_SWAPPED
@@ -253,25 +267,21 @@ PlayerReceivedRainbowBadgeText:
 	line "RAINBOWBADGE."
 	done
 
+CeladonGymHeldItemText:
+	text "Let a #MON hold"
+	line "that MIRACLE SEED."
+
+	para "It powers up"
+	line "GRASS-type moves."
+	done
+
 ErikaExplainTMText:
 	text "ERIKA: That was a"
 	line "delightful match."
 
 	para "I felt inspired."
 	line "Please, I wish you"
-	cont "to have this TM."
-
-	para "It is GIGA DRAIN."
-
-	para "It is a wonderful"
-	line "move that drains"
-
-	para "half the damage it"
-	line "inflicts to heal"
-	cont "your #MON."
-
-	para "Please use it if"
-	line "it pleases you…"
+	cont "to have this."
 	done
 
 ErikaAfterBattleText:
@@ -399,11 +409,7 @@ TwinsJoAndZoe2AfterBattleText:
 MortyGuestTMText:
 	text "MORTY: A fine"
 	line "match. Take this"
-	cont "TM as proof."
-
-	para "GIGA DRAIN feeds"
-	line "on the foe's"
-	cont "life force…"
+	cont "as proof."
 	done
 
 MortyGuestIntroText:

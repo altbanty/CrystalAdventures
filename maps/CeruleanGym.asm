@@ -116,11 +116,40 @@ CeruleanGymMistyScript:
 	writetext ReceivedCascadeBadgeText
 	playsound SFX_GET_BADGE
 	waitsfx
-	closetext
 	setflag ENGINE_CASCADEBADGE
+	scall .Reward
+	closetext
 	jumpstd KantoLevelCapUpdateScript
-	opentext
+
+; The gym's reward: one of three TMs or the type's held item, fixed per save
+; (GetKantoGymReward). It is offered again on later visits until it is taken,
+; so a save that already holds this badge collects it by talking.
+.Reward:
+	checkevent EVENT_GOT_CERULEAN_GYM_REWARD
+	iftrue .RewardDone
+	checkevent EVENT_GYM_PAIR_2_SWAPPED
+	iftrue .GuestRewardText
+	writetext MistyRewardText
+	sjump .GiveReward
+.GuestRewardText:
+	writetext BugsyGuestRewardText
+.GiveReward:
+	promptbutton
+	setval 2
+	callasm GetKantoGymReward
+	verbosegiveitem ITEM_FROM_MEM, 1
+	iffalse .RewardDone
+	setevent EVENT_GOT_CERULEAN_GYM_REWARD
+	setval 2
+	callasm KantoGymRewardIsHeldItem
+	iffalse .RewardDone
+	writetext CeruleanGymHeldItemText
+	waitbutton
+.RewardDone:
+	end
+
 .FightDone:
+	scall .Reward
 	checkevent EVENT_ELITE_4_REMATCH
 	iffalse .NotBeatE4Rematch
 	checkevent EVENT_GYM_PAIR_2_SWAPPED
@@ -355,6 +384,25 @@ MistyWinLossText:
 
 	para "Here you go. It's"
 	line "CASCADEBADGE."
+	done
+
+MistyRewardText:
+	text "MISTY: Here. You"
+	line "can have this too."
+	done
+
+BugsyGuestRewardText:
+	text "BUGSY: MISTY left"
+	line "this for whoever"
+	cont "beat me. Here!"
+	done
+
+CeruleanGymHeldItemText:
+	text "Let a #MON hold"
+	line "that MYSTIC WATER."
+
+	para "It powers up"
+	line "WATER-type moves."
 	done
 
 ReceivedCascadeBadgeText:

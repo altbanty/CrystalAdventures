@@ -74,19 +74,44 @@ VermilionGymSurgeScript:
 	checkevent EVENT_GYM_PAIR_3_SWAPPED
 	iftrue .GuestBadgeSpeech
 	writetext LtSurgeThunderBadgeText
-	waitbutton
-	closetext
-	jumpstd KantoLevelCapUpdateScript
-	end
-
+	sjump .BadgeSpeechDone
 .GuestBadgeSpeech:
 	writetext WhitneyGuestBadgeSpeechText
-	waitbutton
+.BadgeSpeechDone:
+	promptbutton
+	scall .Reward
 	closetext
 	jumpstd KantoLevelCapUpdateScript
+
+; The gym's reward: one of three TMs or the type's held item, fixed per save
+; (GetKantoGymReward). It is offered again on later visits until it is taken,
+; so a save that already holds this badge collects it by talking.
+.Reward:
+	checkevent EVENT_GOT_VERMILION_GYM_REWARD
+	iftrue .RewardDone
+	checkevent EVENT_GYM_PAIR_3_SWAPPED
+	iftrue .GuestRewardText
+	writetext LtSurgeRewardText
+	sjump .GiveReward
+.GuestRewardText:
+	writetext WhitneyGuestRewardText
+.GiveReward:
+	promptbutton
+	setval 3
+	callasm GetKantoGymReward
+	verbosegiveitem ITEM_FROM_MEM, 1
+	iffalse .RewardDone
+	setevent EVENT_GOT_VERMILION_GYM_REWARD
+	setval 3
+	callasm KantoGymRewardIsHeldItem
+	iffalse .RewardDone
+	writetext VermilionGymHeldItemText
+	waitbutton
+.RewardDone:
 	end
 
 .FightDone:
+	scall .Reward
 	checkevent EVENT_ELITE_4_REMATCH
 	iffalse .NotBeatE4Rematch
 	checkevent EVENT_GYM_PAIR_3_SWAPPED
@@ -237,15 +262,34 @@ ReceivedThunderBadgeText:
 	line "THUNDERBADGE."
 	done
 
+LtSurgeRewardText:
+	text "SURGE: Hey, kid!"
+	line "Take this too!"
+	done
+
+WhitneyGuestRewardText:
+	text "WHITNEY: Oh! SURGE"
+	line "said to give you"
+	cont "this too!"
+	done
+
+VermilionGymHeldItemText:
+	text "Let a #MON hold"
+	line "that MAGNET."
+
+	para "It powers up"
+	line "ELECTRIC-type"
+	cont "moves."
+	done
+
 LtSurgeThunderBadgeText:
-	text "SURGE: THUNDER-"
-	line "BADGE increases"
-	cont "#MON's speed. "
+	text "SURGE: Consider"
+	line "that THUNDERBADGE"
 
-	para "Consider it proof"
-	line "that you defeated"
+	para "proof that you"
+	line "defeated me."
 
-	para "me. You wear it"
+	para "You wear it"
 	line "proudly, hear?"
 	done
 
@@ -379,13 +423,8 @@ VermilionGymTrashCanText:
 
 WhitneyGuestBadgeSpeechText:
 	text "WHITNEY: The"
-	line "THUNDERBADGE"
-	cont "makes #MON"
-	cont "speedier!"
-
-	para "And it looks"
-	line "super cute on"
-	cont "you!"
+	line "THUNDERBADGE looks"
+	cont "super cute on you!"
 	done
 
 WhitneyGuestIntroText:

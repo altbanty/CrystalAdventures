@@ -15,6 +15,11 @@ SECTION "Unown Pic Pointers", ROMX
 INCLUDE "data/pokemon/unown_pic_pointers.asm"
 
 
+SECTION "Alt Pic Pointers", ROMX
+
+INCLUDE "data/pokemon/alt_pic_pointers.asm"
+
+
 SECTION "Trainer Pic Pointers", ROMX
 
 INCLUDE "data/trainers/pic_pointers.asm"
@@ -731,3 +736,6 @@ SECTION "Pics 22", ROMX
 SECTION "Pics 23", ROMX
 
 SECTION "Pics 24", ROMX
+
+
+INCLUDE "gfx/alt_pics.asm"

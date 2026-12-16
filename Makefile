@@ -76,7 +76,9 @@ clean: tidy
 	     \( -name "bitmask.asm" \
 	        -o -name "frames.asm" \
 	        -o -name "front.animated.tilemap" \
-	        -o -name "front.dimensions" \) \
+	        -o -name "front.dimensions" \
+	        -o -name "front_gold.dimensions" \
+	        -o -name "front_silver.dimensions" \) \
 	     -delete
 
 tidy:
@@ -219,6 +221,8 @@ gfx/pokemon/girafarig/front.animated.tilemap: gfx/pokemon/girafarig/front.2bpp g
 ### Misc file-specific graphics rules
 
 gfx/pokemon/%/back.2bpp: rgbgfx += -h
+gfx/pokemon/%/front_gold.2bpp: rgbgfx += -h
+gfx/pokemon/%/front_silver.2bpp: rgbgfx += -h
 
 gfx/trainers/%.2bpp: rgbgfx += -h
 

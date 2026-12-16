@@ -581,6 +581,8 @@ LoadPortraitMailGFX:
 	call LovelyEonMail_PlaceIcons
 	ld a, $1
 	ld [wUnownLetter], a
+	xor a ; PIC_VARIANT_NONE
+	ld [wPicVariant], a
 	hlcoord 1, 10
 	call PrepMonFrontpic
 	pop hl

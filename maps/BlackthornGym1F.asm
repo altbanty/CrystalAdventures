@@ -146,6 +146,13 @@ BlackthornGymClairScript:
 	verbosegiveitem ITEM_FROM_MEM, 1
 	iffalse .BagFull
 	setevent EVENT_GOT_TM24_DRAGONBREATH
+	setval 8
+	callasm GymRewardIsHeldItem
+	iffalse .RewardIsTM
+	writetext BlackthornGym1FHeldItemText
+	promptbutton
+	sjump .GotTM24
+.RewardIsTM:
 	checkevent EVENT_GYM_PAIR_8_SWAPPED
 	iftrue .GuestDescribeTM
 	writetext BlackthornGymClairText_DescribeTM24
@@ -367,6 +374,14 @@ BlackthornGymClairText_YouKeptMeWaiting:
 BlackthornGymText_ReceivedTM24:
 	text "<PLAYER> received"
 	line "TM24 DRAGONBREATH."
+	done
+
+BlackthornGym1FHeldItemText:
+	text "Let a #MON hold"
+	line "that DRAGON SCALE."
+
+	para "It powers up"
+	line "DRAGON-type moves."
 	done
 
 BlackthornGymClairText_DescribeTM24:
