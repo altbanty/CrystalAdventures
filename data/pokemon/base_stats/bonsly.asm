@@ -1,0 +1,20 @@
+	db BONSLY ; 254
+
+	db  50,  80,  95,  10,  10,  45
+	;   hp  atk  def  spd  sat  sdf
+
+	db ROCK, ROCK ; type
+	db 255 ; catch rate
+	db 68 ; base exp
+	db NO_ITEM, NO_ITEM ; items
+	db GENDER_F50 ; gender ratio
+	db 100 ; unknown 1
+	db 5 ; step cycles to hatch
+	db 5 ; unknown 2
+	INCBIN "gfx/pokemon/bonsly/front.dimensions"
+	db GROWTH_MEDIUM_FAST ; growth rate
+	dn EGG_NONE, EGG_NONE ; egg groups
+
+	; tm/hm learnset
+	tmhm DYNAMICPUNCH, HEADBUTT, CURSE, ROLLOUT, TOXIC, ROCK_SMASH, PSYCH_UP, HIDDEN_POWER, SUNNY_DAY, SNORE, PROTECT, ENDURE, FRUSTRATION, EARTHQUAKE, RETURN, DIG, MUD_SLAP, DOUBLE_TEAM, ICE_PUNCH, SWAGGER, SLEEP_TALK, SANDSTORM, DEFENSE_CURL, THUNDERPUNCH, REST, ATTRACT, THIEF, FIRE_PUNCH, STRENGTH, DOUBLE_EDGE, SUBMISSION, SUBSTITUTE, EXPLOSION, MEGA_PUNCH, BODY_SLAM, ROCK_SLIDE, COUNTER, MIMIC, SEISMIC_TOSS, SELFDESTRUCT, TAKE_DOWN, MEGA_KICK, RAGE, BIDE, FAKE_TEARS
+	; end

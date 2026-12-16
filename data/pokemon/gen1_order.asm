@@ -253,4 +253,7 @@ Pokered_MonIndices:
 	db QWILFISH
 	db WOBBUFFET
 	db WOBBUFFET
+	db MUNCHLAX
+	db BONSLY ; filler: only the first 190 rows are Gen 1 indexes
+	db BONSLY
 	assert_table_length NUM_POKEMON + 1

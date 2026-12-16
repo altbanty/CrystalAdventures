@@ -251,11 +251,11 @@ PokemonNames::
 	db "LUGIA@@@@@"
 	db "HO-OH@@@@@"
 	db "CELEBI@@@@"
-	assert_table_length NUM_POKEMON
-	db "?????@@@@@"
+	db "MUNCHLAX@@"
 	db "EGG@@@@@@@"
 	assert_table_length EGG
-	db "?????@@@@@"
+	db "BONSLY@@@@"
+	assert_table_length NUM_POKEMON
 	db "?????@@@@@"
 	db "?????@@@@@"
 	assert_table_length $100

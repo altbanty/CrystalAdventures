@@ -3238,6 +3238,7 @@ TeddiursaEvosAttacks:
 	db 1, SCRATCH
 	db 1, LEER
 	db 8, LICK
+	db 12, FAKE_TEARS
 	db 15, FURY_SWIPES
 	db 22, FAINT_ATTACK
 	db 29, REST
@@ -3252,6 +3253,7 @@ UrsaringEvosAttacks:
 	db 1, SCRATCH
 	db 1, LEER
 	db 1, LICK
+	db 1, FAKE_TEARS
 	db 1, FURY_SWIPES
 	db 22, FAINT_ATTACK
 	db 29, REST
@@ -3740,4 +3742,40 @@ CelebiEvosAttacks:
 	db 50, BATON_PASS
 	db 55, FUTURE_SIGHT
 	db 60, PERISH_SONG
+	db 0 ; no more level-up moves
+
+MunchlaxEvosAttacks:
+	db EVOLVE_LEVEL, 38, SNORLAX
+	db 0 ; no more evolutions
+	db 1, TACKLE
+	db 1, METRONOME
+	db 8, AMNESIA
+	db 15, DEFENSE_CURL
+	db 22, BELLY_DRUM
+	db 29, HEADBUTT
+	db 36, SCREECH
+	db 36, REST
+	db 43, BODY_SLAM
+	db 50, ROLLOUT
+	db 57, HYPER_BEAM
+	db 0 ; no more level-up moves
+
+EggEvosAttacks:
+; EGG is not a species. This empty entry keeps EvosAttacksPointers in step
+; with the species ids, because GetPreEvolution reads every row.
+	db 0 ; no evolutions
+	db 0 ; no level-up moves
+
+BonslyEvosAttacks:
+	db EVOLVE_LEVEL, 17, SUDOWOODO
+	db 0 ; no more evolutions
+	db 1, FAKE_TEARS
+	db 1, FLAIL
+	db 9, LOW_KICK
+	db 14, ROCK_THROW
+	db 17, MIMIC
+	db 25, FAINT_ATTACK
+	db 33, ROCK_SLIDE
+	db 38, SLAM
+	db 46, DOUBLE_EDGE
 	db 0 ; no more level-up moves

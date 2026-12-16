@@ -1,4 +1,5 @@
 ; base data struct members (see data/pokemon/base_stats/*.asm)
+BASE_TMHM_SIZE EQU 16
 rsreset
 BASE_DEX_NO      rb
 BASE_STATS       rb NUM_STATS
@@ -24,12 +25,14 @@ BASE_GENDER      rb
 BASE_EGG_STEPS   rb
                  rb_skip
 BASE_PIC_SIZE    rb
-BASE_FRONTPIC    rw
-BASE_BACKPIC     rw
 BASE_GROWTH_RATE rb
 BASE_EGG_GROUPS  rb
-BASE_TMHM        rb (NUM_TM_HM_TUTOR + 7) / 8
+; One flag for each TM, HM and tutor move. The field is a fixed size so that
+; the struct (and the wram copy of it) stays 36 bytes as TMs are added: it
+; took over four bytes of pic pointers that nothing read.
+BASE_TMHM        rb BASE_TMHM_SIZE
 BASE_DATA_SIZE EQU _RS
+	assert NUM_TM_HM_TUTOR <= BASE_TMHM_SIZE * 8, "no learnset flag left for another TM"
 
 ; gender ratio constants
 GENDER_F0      EQU   0 percent

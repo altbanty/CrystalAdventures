@@ -333,10 +333,10 @@ GiftRoll:
 	ret
 
 ; --- Elm's aide egg (Violet Pokemon Center) ---
-; Output: wScriptVar = 0-7 index, equal odds
+; Output: wScriptVar = 0-9 index, equal odds
 PickAideEgg::
 	ld a, 5 ; gift salt
-	ld c, 8
+	ld c, 10
 	call GiftRoll
 	ld [wScriptVar], a
 	ret

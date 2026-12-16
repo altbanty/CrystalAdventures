@@ -747,4 +747,7 @@ AltPicPointers::
 	db PIC_VARIANT_GOLD
 	INCBIN "gfx/pokemon/celebi/front_gold.dimensions"
 	dba CelebiAltFrontpic
+	db 0, 0, 0, 0, 0 ; Munchlax
+	db 0, 0, 0, 0, 0 ; Egg
+	db 0, 0, 0, 0, 0 ; Bonsly
 	assert_table_length NUM_POKEMON

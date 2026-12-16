@@ -18,6 +18,7 @@ AlphabeticalPokedexOrder:
 	db BELLSPROUT
 	db BLASTOISE
 	db BLISSEY
+	db BONSLY
 	db BULBASAUR
 	db BUTTERFREE
 	db CATERPIE
@@ -139,6 +140,7 @@ AlphabeticalPokedexOrder:
 	db MOLTRES
 	db MR__MIME
 	db MUK
+	db MUNCHLAX
 	db MURKROW
 	db NATU
 	db NIDOKING
@@ -253,4 +255,4 @@ AlphabeticalPokedexOrder:
 	db YANMA
 	db ZAPDOS
 	db ZUBAT
-	assert_table_length NUM_POKEMON
+	assert_table_length NUM_DEX_POKEMON

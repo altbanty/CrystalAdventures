@@ -971,8 +971,7 @@ TrademonStats_WaitBGMap:
 
 TrademonStats_PrintSpeciesNumber:
 	hlcoord 10, 0
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
-	call PrintNum
+	call PrintDexNumber
 	ld [hl], " "
 	ret
 

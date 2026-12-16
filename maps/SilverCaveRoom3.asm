@@ -69,7 +69,7 @@ Red:
 	refreshscreen
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .NotHardMode1
-	loadmem wLevelCap, 100 ; update level cap for hard mode
+	raiselevelcap 100
 .NotHardMode1
 	credits
 	end
@@ -95,7 +95,7 @@ MewtwoScript:
 	reloadmapafterbattle
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .NotHardMode
-	loadmem wLevelCap, 100 ; update level cap for hard mode
+	raiselevelcap 100
 .NotHardMode
 	credits
 	end

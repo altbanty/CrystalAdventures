@@ -12,7 +12,6 @@
 	db 6 ; step cycles to hatch
 	db 5 ; unknown 2
 	INCBIN "gfx/pokemon/magby/front.dimensions"
-	dw NULL, NULL ; unused (beta front/back pics)
 	db GROWTH_MEDIUM_FAST ; growth rate
 	dn EGG_NONE, EGG_NONE ; egg groups
 

@@ -107,6 +107,8 @@ OlivineGymJasmineScript:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
+	callasm LadderCapIsCurrent
+	iffalse .SkipLevelCapText ; the cap was already higher
 	farwritetext LevelCapRaisedText
 	waitbutton
 .SkipLevelCapText:

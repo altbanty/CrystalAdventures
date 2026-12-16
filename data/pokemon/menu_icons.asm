@@ -253,4 +253,8 @@ MonMenuIcons:
 	db ICON_LUGIA       ; LUGIA
 	db ICON_HOOH        ; HOOH
 	db ICON_CELEBI      ; CELEBI
+	db ICON_SNORLAX     ; MUNCHLAX
+	db ICON_EGG         ; EGG
+	assert_table_length EGG
+	db ICON_SUDOWOODO   ; BONSLY
 	assert_table_length NUM_POKEMON

@@ -76,7 +76,7 @@ BrunoScript_Battle:
 	if_less_than 9, .BaseCap
 	sjump .DontUpdateBadge
 .BaseCap
-	loadmem wLevelCap, 55 ; update level cap for hard mode
+	raiselevelcap 55
 .DontUpdateBadge
 
 	opentext

@@ -142,7 +142,7 @@ EggMovePointers::
 	dw KabutoEggMoves
 	dw NoEggMoves
 	dw AerodactylEggMoves
-	dw SnorlaxEggMoves
+	dw NoEggMoves ; Snorlax lays Munchlax eggs
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
@@ -184,7 +184,7 @@ EggMovePointers::
 	dw NoEggMoves
 	dw MarillEggMoves
 	dw NoEggMoves
-	dw SudowoodoEggMoves
+	dw NoEggMoves ; Sudowoodo lays Bonsly eggs
 	dw NoEggMoves
 	dw HoppipEggMoves
 	dw NoEggMoves
@@ -251,4 +251,8 @@ EggMovePointers::
 	dw NoEggMoves
 	dw NoEggMoves
 	dw NoEggMoves
+	dw MunchlaxEggMoves
+	dw NoEggMoves ; EGG
+	assert_table_length EGG
+	dw BonslyEggMoves
 	assert_table_length NUM_POKEMON

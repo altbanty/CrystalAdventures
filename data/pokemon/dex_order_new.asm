@@ -107,6 +107,7 @@ NewPokedexOrder:
 	db SUNFLORA
 	db EXEGGCUTE
 	db EXEGGUTOR
+	db BONSLY
 	db SUDOWOODO
 	db WOBBUFFET
 	db VENONAT
@@ -226,6 +227,7 @@ NewPokedexOrder:
 	db KABUTO
 	db KABUTOPS
 	db AERODACTYL
+	db MUNCHLAX
 	db SNORLAX
 	db BULBASAUR
 	db IVYSAUR
@@ -253,4 +255,4 @@ NewPokedexOrder:
 	db MEWTWO
 	db MEW
 	db CELEBI
-	assert_table_length NUM_POKEMON
+	assert_table_length NUM_DEX_POKEMON

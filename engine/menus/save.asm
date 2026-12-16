@@ -725,7 +725,7 @@ LoadPlayerData:
 	ld [sBattleTowerChallengeState], a
 .not_4
 	call CloseSRAM
-	ret
+	jp UpgradeTMHMPocket
 
 LoadPokemonData:
 	ld a, BANK(sPokemonData)
@@ -771,6 +771,30 @@ LoadBackupPlayerData:
 	ld bc, wCurMapDataEnd - wCurMapData
 	call CopyBytes
 	call CloseSRAM
+; fallthrough
+UpgradeTMHMPocket:
+; A save from before TM85 keeps a count byte for each of the seven HMs in the
+; last seven bytes of the TM/HM pocket. Those bytes are now the counts of TM85
+; and up, followed by one byte of HM flags (wHMs). Repack such a pocket in
+; wram, once: EVENT_TMHM_POCKET_HAS_HM_FLAGS marks a pocket in the new form,
+; and a new game starts with it set (_ResetWRAM).
+	ld hl, wEventFlags + EVENT_TMHM_POCKET_HAS_HM_FLAGS / 8
+	bit EVENT_TMHM_POCKET_HAS_HM_FLAGS % 8, [hl]
+	ret nz
+	set EVENT_TMHM_POCKET_HAS_HM_FLAGS % 8, [hl]
+	ld hl, wTMsHMsEnd - 1 ; the old count of HM07, then down to HM01
+	lb bc, 7, 0
+.loop
+	ld a, [hl]
+	ld [hl], 0
+	dec hl
+	cp 1 ; carry if there was none
+	ccf
+	rl c
+	dec b
+	jr nz, .loop
+	ld a, c
+	ld [wHMs], a
 	ret
 
 LoadBackupPokemonData:

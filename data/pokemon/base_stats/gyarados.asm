@@ -12,7 +12,6 @@
 	db 1 ; step cycles to hatch
 	db 5 ; unknown 2
 	INCBIN "gfx/pokemon/gyarados/front.dimensions"
-	dw NULL, NULL ; unused (beta front/back pics)
 	db GROWTH_SLOW ; growth rate
 	dn EGG_WATER_2, EGG_DRAGON ; egg groups
 

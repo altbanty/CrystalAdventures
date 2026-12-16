@@ -127,7 +127,7 @@ GoldenrodGymWhitneyScript:
 	setflag ENGINE_PLAINBADGE
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .DontUpdateBadge
-	loadmem wLevelCap, 25 ; update level cap for hard mode
+	raiselevelcap 25 ; never lowers it: the gyms can be beaten out of order
 .DontUpdateBadge
 	readvar VAR_BADGES
 	scall GoldenrodGymActivateRockets
@@ -150,6 +150,8 @@ GoldenrodGymWhitneyScript:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
+	readmem wLevelCap
+	ifnotequal 25, .SkipLevelCapText ; this gym did not raise it
 	farwritetext LevelCapRaisedText
 	waitbutton
 .SkipLevelCapText:

@@ -1066,3 +1066,12 @@ checksave: MACRO
 ENDM
 
 NUM_EVENT_COMMANDS EQU const_value
+
+
+; Not a command of its own: raise the Adventure Mode level cap to \1. It never
+; lowers the cap (RaiseLevelCap in engine/battle/trainer_scaling.asm), so cap
+; events are safe in any order. Changes the script variable.
+raiselevelcap: MACRO
+	setval \1
+	callasm RaiseLevelCap
+ENDM

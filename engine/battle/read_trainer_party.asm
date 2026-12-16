@@ -97,7 +97,10 @@ ReadTrainerPartyPieces:
 	ld b, 2
 	call CountSetBits
 	pop hl
-	; Skip that many $fe delimiters
+	; Skip that many $fe delimiters.
+	; This scan reads every byte, so a party with BONSLY ($fe) in it would be
+	; split at the wrong place. No trainer uses TRAINERTYPE_VARIABLE today; the
+	; normal loop below is safe, because it only tests the level byte.
 .outerloop
 	ld a, c
 	and a

@@ -76,7 +76,7 @@ WillScript_Battle:
 	if_less_than 9, .BaseCap
 	sjump .DontUpdateBadge
 .BaseCap
-	loadmem wLevelCap, 52 ; update level cap for hard mode
+	raiselevelcap 52
 .DontUpdateBadge
 
 	opentext

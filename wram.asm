@@ -2226,7 +2226,16 @@ wStringBuffer1:: ds STRING_BUFFER_LENGTH
 wStringBuffer2:: ds STRING_BUFFER_LENGTH
 wStringBuffer3:: ds STRING_BUFFER_LENGTH
 wStringBuffer4:: ds STRING_BUFFER_LENGTH
-wStringBuffer5:: ds STRING_BUFFER_LENGTH
+wStringBuffer5::
+UNION
+	ds STRING_BUFFER_LENGTH
+NEXTU
+; The list of a shop that sells one of the save's shop TMs (BuildMartWithTM,
+; BuildCianwoodMart), for `pokemart <type>, wTMShopMart`. The shop engine
+; knows these shops by that pointer.
+wTMShopSlot:: db ; MARTTM_* while the list's first item is that TM, else 0
+wTMShopMart:: ds STRING_BUFFER_LENGTH - 1 ; # items, the items, -1
+ENDU
 
 wBattleMenuCursorPosition:: db
 
@@ -2658,11 +2667,9 @@ wBaseUnknown1:: db
 wBaseEggSteps:: db
 wBaseUnknown2:: db
 wBasePicSize:: db
-wBaseUnusedFrontpic:: dw
-wBaseUnusedBackpic:: dw
 wBaseGrowthRate:: db
 wBaseEggGroups:: db
-wBaseTMHM:: flag_array NUM_TM_HM_TUTOR
+wBaseTMHM:: ds BASE_TMHM_SIZE
 wCurBaseDataEnd::
 	assert wCurBaseDataEnd - wCurBaseData == BASE_DATA_SIZE
 
@@ -2974,7 +2981,14 @@ wBadges::
 wJohtoBadges:: flag_array NUM_JOHTO_BADGES
 wKantoBadges:: flag_array NUM_KANTO_BADGES
 
-wTMsHMs:: ds NUM_TMS + NUM_HMS
+wTMsHMs::
+; A TM has a count; an HM is a flag, since there is never more than one.
+; Saves from before TM85 held a count byte for each HM in the last seven
+; bytes: UpgradeTMHMPocket repacks those when such a save is loaded.
+wTMs:: ds MAX_TMS
+wHMs:: db ; bit n: has HM(n + 1)
+wTMsHMsEnd::
+	assert wTMsHMsEnd - wTMsHMs == 91, "the TM/HM pocket must not change size: saved data follows it"
 
 wNumItems:: db
 wItems:: ds MAX_ITEMS * 2 + 1
@@ -3020,9 +3034,12 @@ wStarterChoices:: ; 2 bytes - randomized starter indices
 wMartTMChoices:: ; 9 bytes - randomized TM mart data
 ; byte 0: bit 7 = initialized flag
 ; bytes 1-8: one per mart slot
-;   bit 7 = bought flag, bits 4-0 = TM index within tier
-;   slots: 1=Cherrygrove, 2=Violet, 3=Azalea, 4=Ecruteak (tier 3)
-;          5=Olivine, 6=Mahogany, 7=Cianwood (tier 2)
+;   bits 5-0 = TM index within tier (MART_TM_INDEX_MASK)
+;   bit 7 = the save has bought this slot's TM (MART_TM_BOUGHT_F): the shop
+;   sells it once
+;   slots (MARTTM_*): 1=Cherrygrove, 2=Violet, 3=Azalea, 4=Ecruteak (tier 3)
+;          5=Olivine, 7=Cianwood (tier 2); 6 was Mahogany's Rocket clerk
+;          and is still rolled, but no shop sells it
 ;          8=Blackthorn (tier 1)
 	ds 9
 wGymTeamChoices:: ; 1 byte - randomized gym leader team variants
@@ -3340,10 +3357,10 @@ endr
 wPartyMonNicknamesEnd::
 
 wGoldenrod5FTMChoices:: ; 6 bytes - Goldenrod 5F randomized TM vendor
-; byte 0: bit 7 = initialized flag, bits 4-0 = Tier 3 slot 1 TM pool index
-; bytes 1-2: Tier 3 slots 2-3 (bits 4-0 each)
-; bytes 3-4: Tier 2 slots 1-2 (bits 4-0 each)
-; byte 5: Tier 1 slot 1 (bits 4-0)
+; byte 0: bit 7 = initialized flag, bits 5-0 = Tier 3 slot 1 TM pool index
+; bytes 1-2: Tier 3 slots 2-3 (bits 5-0 each)
+; bytes 3-4: Tier 2 slots 1-2 (bits 5-0 each)
+; byte 5: Tier 1 slot 1 (bits 5-0)
 	ds 6
 wGoldenrod3FItemSeed:: ; 2 bytes - Goldenrod 3F randomized item vendor
 ; byte 0: bit 7 = init flag, bits 6-4 = evo stone (mod 6),

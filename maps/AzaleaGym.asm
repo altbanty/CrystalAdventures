@@ -88,7 +88,7 @@ AzaleaGymBugsyScript:
 	setflag ENGINE_HIVEBADGE
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .DontUpdateBadge
-	loadmem wLevelCap, 21 ; update level cap for hard mode
+	raiselevelcap 21 ; never lowers it: the gyms can be beaten out of order
 .DontUpdateBadge
 	readvar VAR_BADGES
 	scall AzaleaGymActivateRockets
@@ -117,6 +117,8 @@ AzaleaGymBugsyScript:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
+	readmem wLevelCap
+	ifnotequal 21, .SkipLevelCapText ; this gym did not raise it
 	farwritetext LevelCapRaisedText
 	waitbutton
 .SkipLevelCapText:
@@ -313,17 +315,7 @@ Text_ReceivedHiveBadge:
 	done
 
 BugsyText_HiveBadgeSpeech:
-	text "Do you know the"
-	line "benefits of HIVE-"
-	cont "BADGE?"
-
-	para "#MON that know"
-	line "CUT will be able"
-
-	para "to use it outside"
-	line "of battle too."
-
-	para "Here, I also want"
+	text "Here, I also want"
 	line "you to have this."
 	done
 

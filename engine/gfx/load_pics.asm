@@ -176,7 +176,7 @@ GetAltFrontpicPointer:
 	ret z
 	ld e, a
 	ld a, [wCurPartySpecies]
-	cp NUM_POKEMON + 1 ; an Egg has no entry in the table
+	cp NUM_POKEMON + 1 ; the Egg's row in the table is all zero, so it never matches
 	jr nc, .standard
 	dec a
 	ld hl, AltPicPointers

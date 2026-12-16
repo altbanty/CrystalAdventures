@@ -82,19 +82,26 @@ def difference(a, b, size=64, reach=4):
     return best
 
 
+EGG_ROW = object()
+
+
 def species_order():
-    """Front pic labels in species order; None where a species has no entry (Unown)."""
+    """Front pic labels in species order; None where a species has no entry (Unown),
+    EGG_ROW for the Egg, which has an id between two species but is not one."""
     names = []
     lines = []
     for line in open(os.path.join(ROOT, 'data', 'pokemon', 'pic_pointers.asm')):
         line = line.split(';')[0].strip()
-        if line.startswith('assert_table_length'):
+        if line.startswith('assert_table_length NUM_POKEMON'):
             break
         if line.startswith('dba_pic') or line.startswith('dbw'):
             lines.append(line)
     for front in lines[0::2]:
-        if front.startswith('dba_pic'):
-            names.append(front.split()[1][:-len('Frontpic')])
+        label = front.split()[1] if front.startswith('dba_pic') else ''
+        if label.endswith('Frontpic'):
+            names.append(label[:-len('Frontpic')])
+        elif label == 'EggPic':
+            names.append(EGG_ROW)
         else:
             names.append(None)
     return names
@@ -113,7 +120,7 @@ def main():
     rows = []
     report = []
     for label in labels:
-        if label is None:
+        if label is None or label is EGG_ROW:
             rows.append((label, None, None))
             continue
         name = folder_for(label)
@@ -163,7 +170,7 @@ def main():
         f.write('\ttable_width ALT_PIC_ENTRY_LENGTH, AltPicPointers\n')
         for label, name, alt in rows:
             if alt is None:
-                f.write('\tdb 0, 0, 0, 0, 0 ; %s\n' % (label or 'Unown'))
+                f.write('\tdb 0, 0, 0, 0, 0 ; %s\n' % ('Egg' if label is EGG_ROW else label or 'Unown'))
             else:
                 f.write('\tdb PIC_VARIANT_%s\n' % alt.upper())
                 f.write('\tINCBIN "gfx/pokemon/%s/front_%s.dimensions"\n' % (name, alt))

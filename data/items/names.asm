@@ -243,6 +243,7 @@ ItemNames::
 	li "TM82"
 	li "TM83"
 	li "TM84"
+	li "TM85"
 	assert_list_length NUM_ITEMS + NUM_TMS
 	li "HM01"
 	li "HM02"
@@ -252,11 +253,7 @@ ItemNames::
 	li "HM06"
 	li "HM07"
 	assert_list_length NUM_ITEMS + NUM_TMS + NUM_HMS
+rept $100 - (NUM_ITEMS + NUM_TMS + NUM_HMS)
 	li "?"
-	li "?"
-	li "?"
-	li "?"
-	li "?"
-	li "?"
-	li "?"
+endr
 	assert_list_length $100

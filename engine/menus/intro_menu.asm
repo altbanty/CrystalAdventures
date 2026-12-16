@@ -130,6 +130,10 @@ _ResetWRAM:
 	xor a
 	call ByteFill
 
+; The TM/HM pocket of a new game is already in the current layout.
+	ld hl, wEventFlags + EVENT_TMHM_POCKET_HAS_HM_FLAGS / 8
+	set EVENT_TMHM_POCKET_HAS_HM_FLAGS % 8, [hl]
+
 	ldh a, [rLY]
 	ldh [hUnusedBackup], a
 	call DelayFrame

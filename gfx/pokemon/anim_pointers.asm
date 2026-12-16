@@ -251,4 +251,8 @@ AnimationPointers:
 	dw LugiaAnimation
 	dw HoOhAnimation
 	dw CelebiAnimation
+	dw MunchlaxAnimation
+	dw EggAnimation ; EGG (PokeAnim_IsEgg handles it before this table is read)
+	assert_table_length EGG
+	dw BonslyAnimation
 	assert_table_length NUM_POKEMON

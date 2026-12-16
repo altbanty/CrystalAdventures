@@ -743,15 +743,6 @@ RocketBaseLanceWhirlpoolText:
 
 	para "#MON to get"
 	line "across wild water."
-
-	para "But keep this in"
-	line "mind."
-
-	para "You can use that"
-	line "out of battle only"
-
-	para "with the BADGE"
-	line "from MAHOGANY GYM."
 	done
 
 RocketBaseLanceMonMasterText:

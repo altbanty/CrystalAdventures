@@ -89,7 +89,7 @@ VioletGymFalknerScript:
 	setflag ENGINE_ZEPHYRBADGE
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .DontUpdateBadge
-	loadmem wLevelCap, 16 ; update level cap for hard mode
+	raiselevelcap 16 ; never lowers it: the gyms can be beaten out of order
 .DontUpdateBadge
 	readvar VAR_BADGES
 	scall VioletGymActivateRockets
@@ -118,6 +118,8 @@ VioletGymFalknerScript:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
+	readmem wLevelCap
+	ifnotequal 16, .SkipLevelCapText ; this gym did not raise it
 	farwritetext LevelCapRaisedText
 	waitbutton
 .SkipLevelCapText:
@@ -278,13 +280,7 @@ ReceivedZephyrBadgeText:
 	done
 
 FalknerZephyrBadgeText:
-	text "ZEPHYRBADGE lets"
-	line "#MON use FLASH,"
-
-	para "if they have it,"
-	line "anytime."
-
-	para "Here--take this"
+	text "Here--take this"
 	line "too."
 	done
 

@@ -271,9 +271,12 @@ JOHTO_POKEMON EQU const_value
 	const LUGIA      ; f9
 	const HO_OH      ; fa
 	const CELEBI     ; fb
-NUM_POKEMON EQU const_value - 1
-	const_skip       ; fc
-	const EGG        ; fd
+	const MUNCHLAX   ; fc
+	const EGG        ; fd (not a species; it stays at $fd so existing saves stay valid)
+	const BONSLY     ; fe
+NUM_POKEMON EQU const_value - 1 ; the highest species id
+; EGG has an id but is not a Pokémon, so the Pokédex lists one fewer.
+NUM_DEX_POKEMON EQU NUM_POKEMON - 1
 
 ; Unown forms
 ; indexes for:

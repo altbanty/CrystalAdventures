@@ -8,13 +8,10 @@ TMHMPocket:
 	call PlaceHollowCursor
 	call WaitBGMap
 	ld a, [wCurItem]
+	ld c, a
 	dec a
 	ld [wCurItemQuantity], a
-	ld hl, wTMsHMs
-	ld c, a
-	ld b, 0
-	add hl, bc
-	ld a, [hl]
+	call TMHM_GetQuantity
 	ld [wItemQuantity], a
 	call .ConvertItemToTMHMNumber
 	scf
@@ -276,8 +273,7 @@ TMHM_CheckHoveringOverCancel:
 	ld a, c
 	cp NUM_TMS + NUM_HMS + 1
 	jr nc, .okay
-	ld a, [hli]
-	and a
+	call TMHM_GetQuantity
 	jr z, .loop
 	dec b
 	jr nz, .loop
@@ -319,8 +315,7 @@ TMHM_ScrollPocket:
 	ld a, c
 	cp NUM_TMS + NUM_HMS + 1
 	jp nc, TMHM_JoypadLoop
-	ld a, [hli]
-	and a
+	call TMHM_GetQuantity
 	jr z, .loop
 	dec b
 	jr nz, .loop
@@ -345,8 +340,7 @@ TMHM_DisplayPocketItems:
 	ld a, c
 	cp NUM_TMS + NUM_HMS + 1
 	jr nc, .NotTMHM
-	ld a, [hli]
-	and a
+	call TMHM_GetQuantity
 	jr z, .loop2
 	ld b, a
 	ld a, c
@@ -454,20 +448,164 @@ TMHM_CancelString:
 	db "CANCEL@"
 
 TMHM_GetCurrentPocketPosition:
-	ld hl, wTMsHMs
+; c = the TM/HM number just before the one at the top of the list, or
+; NUM_TMS + NUM_HMS if the pocket holds nothing that far down.
 	ld a, [wTMHMPocketScrollPosition]
 	ld b, a
 	inc b
 	ld c, 0
 .loop
 	inc c
-	ld a, [hli]
-	and a
+	ld a, c
+	cp NUM_TMS + NUM_HMS + 1
+	jr nc, .done
+	call TMHM_GetQuantity
 	jr z, .loop
 	dec b
 	jr nz, .loop
-	dec hl
+.done
 	dec c
+	ret
+
+TMHM_GetQuantity:
+; a = how many of TM/HM number c (1 to NUM_TMS + NUM_HMS) the player has,
+; with z set if none. A TM has a count byte in wTMs; an HM is one flag in
+; wHMs and counts as one. Preserves bc, de and hl.
+	push hl
+	push bc
+	ld a, c
+	sub NUM_TMS + 1
+	jr nc, .hm
+	ld b, 0
+	ld hl, wTMs - 1
+	add hl, bc
+	ld a, [hl]
+	jr .done
+.hm
+	ld b, a
+	inc b
+	ld a, [wHMs]
+.shift
+	rrca
+	dec b
+	jr nz, .shift
+	ld a, 0
+	rla
+.done
+	pop bc
+	pop hl
+	and a
+	ret
+
+HMFlag:
+; a = the wHMs bit of TM/HM number c, which must be an HM.
+	ld a, c
+	sub NUM_TMS
+	ld b, a
+	xor a
+	scf
+.loop
+	rla
+	dec b
+	jr nz, .loop
+	ret
+
+_ReceiveTMHM::
+; Add [wItemQuantityChange] of TM/HM number c to the pocket. Carry if done.
+	ld a, c
+	cp NUM_TMS + 1
+	jr nc, .hm
+	dec c
+	ld b, 0
+	ld hl, wTMs
+	add hl, bc
+	ld a, [wItemQuantityChange]
+	add [hl]
+	cp MAX_ITEM_STACK + 1
+	jr nc, .toomany
+	ld [hl], a
+	scf
+	ret
+
+.toomany
+	and a
+	ret
+
+.hm
+	call HMFlag
+	ld hl, wHMs
+	or [hl]
+	ld [hl], a
+	scf
+	ret
+
+_TossTMHM::
+; Take [wItemQuantityChange] of TM/HM number c from the pocket. Carry if done.
+	ld a, c
+	cp NUM_TMS + 1
+	jr nc, .hm
+	dec c
+	ld b, 0
+	ld hl, wTMs
+	add hl, bc
+	ld a, [wItemQuantityChange]
+	ld b, a
+	ld a, [hl]
+	sub b
+	jr c, .nope
+	ld [hl], a
+	ld [wItemQuantity], a
+	jr nz, .yup
+	ld a, [wTMHMPocketScrollPosition]
+	and a
+	jr z, .yup
+	dec a
+	ld [wTMHMPocketScrollPosition], a
+
+.yup
+	scf
+	ret
+
+.nope
+	and a
+	ret
+
+.hm
+	call HMFlag
+	ld b, a
+	ld hl, wHMs
+	and [hl]
+	ret z
+	ld a, b
+	cpl
+	and [hl]
+	ld [hl], a
+	xor a
+	ld [wItemQuantity], a
+	scf
+	ret
+
+_CheckTMHM::
+; Carry if the player has TM/HM number c.
+	ld a, c
+	cp NUM_TMS + 1
+	jr nc, .hm
+	dec c
+	ld b, 0
+	ld hl, wTMs
+	add hl, bc
+	ld a, [hl]
+	and a
+	ret z
+	scf
+	ret
+
+.hm
+	call HMFlag
+	ld hl, wHMs
+	and [hl]
+	ret z
+	scf
 	ret
 
 Tutorial_TMHMPocket:
@@ -485,42 +623,12 @@ TMHM_PlaySFX_ReadText2:
 	pop de
 	ret
 
-VerboseReceiveTMHM: ; unreferenced
-	call ConvertCurItemIntoCurTMHM
-	call .CheckHaveRoomForTMHM
-	ld hl, .NoRoomTMHMText
-	jr nc, .print
-	ld hl, .ReceivedTMHMText
-.print
-	jp PrintText
-
-.NoRoomTMHMText:
-	text_far _NoRoomTMHMText
-	text_end
-
-.ReceivedTMHMText:
-	text_far _ReceivedTMHMText
-	text_end
-
-.CheckHaveRoomForTMHM:
-	ld a, [wTempTMHM]
-	dec a
-	ld hl, wTMsHMs
-	ld b, 0
-	ld c, a
-	add hl, bc
-	ld a, [hl]
-	inc a
-	cp MAX_ITEM_STACK + 1
-	ret nc
-	ld [hl], a
-	ret
-
 ConsumeTM:
+; Only ever called for a TM: an HM is not used up.
 	call ConvertCurItemIntoCurTMHM
 	ld a, [wTempTMHM]
 	dec a
-	ld hl, wTMsHMs
+	ld hl, wTMs
 	ld b, 0
 	ld c, a
 	add hl, bc
@@ -540,10 +648,8 @@ ConsumeTM:
 CountTMsHMs:
 	ld b, 0
 	ld c, NUM_TMS + NUM_HMS
-	ld hl, wTMsHMs
 .loop
-	ld a, [hli]
-	and a
+	call TMHM_GetQuantity
 	jr z, .skip
 	inc b
 .skip

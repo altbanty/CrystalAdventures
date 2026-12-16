@@ -290,11 +290,6 @@ _NameCardLinkCommErrorText::
 	line "error."
 	prompt
 
-_BadgeRequiredText::
-	text "Sorry! A new BADGE"
-	line "is required."
-	prompt
-
 _CantUseItemText::
 	text "Can't use that"
 	line "here."
@@ -1587,6 +1582,14 @@ _OakTextRules::
 	para "Healing your team"
 	line "now costs money,"
 	cont "so budget wisely!"
+
+	para "HM moves like CUT"
+	line "and SURF need no"
+	cont "BADGES to use!"
+
+	para "Explore as far as"
+	line "your team can"
+	cont "take you!"
 	prompt
 
 _OakTextRandom::

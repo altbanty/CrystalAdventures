@@ -91,10 +91,10 @@ LancesRoomLanceScript:
 	if_not_equal 16, .DontUpdateBadge
 	checkevent EVENT_CERULEAN_CAVE_B1F_MEWTWO
 	iftrue .DontUpdateBadge
-	loadmem wLevelCap, 77 ; update level cap for hard mode
+	raiselevelcap 77
 	sjump .DontUpdateBadge
 .BaseCap
-	loadmem wLevelCap, 60 ; update level cap for hard mode
+	raiselevelcap 60
 .DontUpdateBadge
 
 	opentext

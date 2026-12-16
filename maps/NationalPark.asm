@@ -322,7 +322,7 @@ NationalParkParlyzHeal:
 	randomized_item_5 RARE_CANDY, TM_FURY_CUTTER, FULL_HEAL, ULTRA_BALL, PROTEIN
 
 NationalParkTMDig:
-	randomized_item_5 TM_DIG, TM_MUD_SLAP, REVIVE, SUPER_POTION, CALCIUM
+	randomized_item_5 TM_DIG, TM_MUD_SLAP, REVIVE, TM_FAKE_TEARS, CALCIUM
 
 NationalParkHiddenFullHeal:
 	hiddenitem FULL_HEAL, EVENT_NATIONAL_PARK_HIDDEN_FULL_HEAL

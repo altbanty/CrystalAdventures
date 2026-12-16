@@ -31,36 +31,14 @@ MahoganyMart1F_MapScripts:
 	endcallback
 
 MahoganyMart1FPharmacistScript:
+; Team Rocket runs the shop until the hideout is cleared: nothing is sold
+; here before the grandmother has it back.
 	faceplayer
 	opentext
 	checkevent EVENT_DECIDED_TO_HELP_LANCE
 	iftrue .LanceEntered
-	setval 6
-	callasm CheckMartTM
-	iffalse .SkipTM
-	writetext MahoganyMart1FTMOfferText
-	yesorno
-	iffalse .SkipTM
-	checkmoney YOUR_MONEY, 5000
-	ifequal HAVE_LESS, .CantAffordTM
-	setval 6
-	callasm GiveMartTM
-	iffalse .BagFullTM
-	takemoney YOUR_MONEY, 5000
-	writetext MahoganyMart1FReceivedTMText
-	playsound SFX_TRANSACTION
-	waitsfx
-	promptbutton
-	sjump .SkipTM
-.CantAffordTM:
-	writetext MahoganyMart1FCantAffordTMText
-	promptbutton
-	sjump .SkipTM
-.BagFullTM:
-	writetext MahoganyMart1FBagFullTMText
-	promptbutton
-.SkipTM:
-	pokemart MARTTYPE_STANDARD, MART_MAHOGANY_1
+	writetext MahoganyMart1FPharmacistScramText
+	waitbutton
 	closetext
 	end
 
@@ -179,9 +157,107 @@ MahoganyMart1FGrannyScript:
 	promptbutton
 	setevent EVENT_MAHOGANY_MART_GRANNY_THANKED
 .Shop:
-	pokemart MARTTYPE_STANDARD, MART_MAHOGANY_2
+	callasm BuildMahoganyMart
+	pokemart MARTTYPE_STANDARD, wStringBuffer5
 	closetext
 	end
+
+BuildMahoganyMart:
+; Builds the grandmother's stock in wStringBuffer5: MartMahogany's fixed
+; items, then a Tier 3 TM, a different TM from Tier 2 or Tier 3, and two
+; different items from .ItemPool. The four picks are per-save gift rolls (see
+; GiftRoll), so they are the same on every visit and nothing is stored.
+	ld a, BANK(MartMahogany)
+	ld hl, MartMahogany
+	ld de, wStringBuffer5
+	ld bc, 1 + MAHOGANY_MART_FIXED_ITEMS
+	call FarCopyBytes
+	ld a, MAHOGANY_MART_FIXED_ITEMS + MAHOGANY_MART_PICKS
+	ld [wStringBuffer5], a
+	ld a, -1 ; end
+	ld [wStringBuffer5 + 1 + MAHOGANY_MART_FIXED_ITEMS + MAHOGANY_MART_PICKS], a
+
+	; a Tier 3 TM
+	ld b, 6 ; gift salt
+	ld c, NUM_MART_TIER3_TMS
+	farcall GiftRollFar
+	push bc ; b = its index in Tier 3
+	ld a, b
+	call .Tier3TM
+	ld [wStringBuffer5 + 1 + MAHOGANY_MART_FIXED_ITEMS], a
+
+	; any other TM of Tier 2 or Tier 3, each as likely as the next
+	ld b, 7 ; gift salt
+	ld c, NUM_MART_TIER2_TMS + NUM_MART_TIER3_TMS - 1
+	farcall GiftRollFar
+	ld a, b
+	pop bc ; b = the first TM's index
+	cp NUM_MART_TIER2_TMS
+	jr c, .tier2
+	sub NUM_MART_TIER2_TMS
+	cp b
+	jr c, .tier3
+	inc a ; skip the first TM
+.tier3
+	call .Tier3TM
+	jr .gotSecondTM
+.tier2
+	ld hl, MartTier2TMs
+	call .TierTM
+.gotSecondTM
+	ld [wStringBuffer5 + 2 + MAHOGANY_MART_FIXED_ITEMS], a
+
+	; two different items
+	ld b, 8 ; gift salt
+	ld c, .ItemPoolEnd - .ItemPool
+	farcall GiftRollFar
+	push bc ; b = the first item's index
+	ld a, b
+	call .PoolItem
+	ld [wStringBuffer5 + 3 + MAHOGANY_MART_FIXED_ITEMS], a
+	ld b, 9 ; gift salt
+	ld c, .ItemPoolEnd - .ItemPool - 1
+	farcall GiftRollFar
+	ld a, b
+	pop bc
+	cp b
+	jr c, .gotSecondItem
+	inc a ; skip the first item
+.gotSecondItem
+	call .PoolItem
+	ld [wStringBuffer5 + 4 + MAHOGANY_MART_FIXED_ITEMS], a
+	ret
+
+.Tier3TM:
+; a = index in Tier 3. Returns the TM item in a.
+	ld hl, MartTier3TMs
+.TierTM:
+	assert BANK(MartTier2TMs) == BANK(MartTier3TMs)
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, BANK(MartTier3TMs)
+	jp GetFarByte
+
+.PoolItem:
+; a = index in .ItemPool. Returns the item in a.
+	ld hl, .ItemPool
+	ld e, a
+	ld d, 0
+	add hl, de
+	ld a, [hl]
+	ret
+
+.ItemPool:
+; evolution stones, then held items. Metal Coat and Up-Grade are always sold.
+	db FIRE_STONE, WATER_STONE, THUNDERSTONE, LEAF_STONE, SUN_STONE, MOON_STONE
+	db KINGS_ROCK, DRAGON_SCALE
+	db LEFTOVERS, SCOPE_LENS, FOCUS_BAND, QUICK_CLAW
+	db CHARCOAL, MYSTIC_WATER, MAGNET, MIRACLE_SEED
+	db NEVERMELTICE, SOFT_SAND, TWISTEDSPOON, BLACKBELT_I
+	db SHARP_BEAK, POISON_BARB, SILVERPOWDER, HARD_STONE
+	db SPELL_TAG, BLACKGLASSES, PINK_BOW
+.ItemPoolEnd:
 
 MahoganyMart1FGrannyThanksText:
 	text "Thank you so much"
@@ -304,30 +380,10 @@ MahoganyMart1FLanceSplitUpText:
 	line "I'll go first."
 	done
 
-MahoganyMart1FTMOfferText:
-	text "I have a special"
-	line "deal today!"
-	para "@"
-	text_ram wStringBuffer3
-	text ""
-	line "just ¥5000!"
-	done
-
-MahoganyMart1FReceivedTMText:
-	text "<PLAYER> received"
-	line "@"
-	text_ram wStringBuffer3
-	text "!"
-	done
-
-MahoganyMart1FCantAffordTMText:
-	text "Sorry, you can't"
-	line "afford that."
-	done
-
-MahoganyMart1FBagFullTMText:
-	text "You can't carry"
-	line "any more items."
+MahoganyMart1FPharmacistScramText:
+	text "Scram, kid! This"
+	line "shop belongs to"
+	cont "TEAM ROCKET now."
 	done
 
 MahoganyMart1F_MapEvents:

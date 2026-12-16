@@ -16,8 +16,7 @@ Marts:
 	dw MartGoldenrod5F4
 	dw MartOlivine
 	dw MartEcruteak
-	dw MartMahogany1
-	dw MartMahogany2
+	dw MartMahogany
 	dw MartBlackthorn
 	dw MartViridian
 	dw MartPewter
@@ -190,31 +189,19 @@ MartEcruteak:
 	db ICE_HEAL
 	db -1 ; end
 
-MartMahogany1:
-	db 6 ; # items
-	db TM_FRUSTRATION
-	db TM_ROAR
-	db TINYMUSHROOM
-	db SLOWPOKETAIL
-	db POKE_BALL
-	db POTION
-	db -1 ; end
-
-MartMahogany2:
-	db 12 ; # items
+MartMahogany::
+; The grandmother's fixed stock. BuildMahoganyMart (maps/MahoganyMart1F.asm)
+; copies it and adds two TMs and two items picked per save. TM Detect is in no
+; shop tier, so this is its one sure source. Nothing is sold in this shop
+; while Team Rocket holds it.
+	db MAHOGANY_MART_FIXED_ITEMS ; # items
 	db RAGECANDYBAR
 	db METAL_COAT
 	db UP_GRADE
 	db BRICK_PIECE
-	db TM_DIG
-	db TM_ROLLOUT
-	db TM_SWIFT
-	db TM_NIGHTMARE
-	db TM_DEFENSE_CURL
 	db TM_DETECT
-	db TM_FRUSTRATION
-	db TM_ROAR
 	db -1 ; end
+	assert @ - MartMahogany == MAHOGANY_MART_FIXED_ITEMS + 2
 
 MartBlackthorn:
 	db 10 ; # items

@@ -160,7 +160,7 @@ DragonShrine_MapScripts:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .DontUpdateBadge
-	loadmem wLevelCap, 50 ; update level cap for hard mode
+	raiselevelcap 50
 .DontUpdateBadge
 	setflag ENGINE_RISINGBADGE
 	playsound SFX_GET_BADGE
@@ -175,6 +175,8 @@ DragonShrine_MapScripts:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
+	readmem wLevelCap
+	ifnotequal 50, .SkipLevelCapText ; it was already higher
 	farwritetext LevelCapRaisedText
 	waitbutton
 .SkipLevelCapText:

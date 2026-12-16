@@ -137,6 +137,160 @@ GetMart:
 	ld b, 0 ; WRAM is accessible regardless of ROM bank
 	ret
 
+BuildMartWithTM::
+; Script helper for the shops that sell one of the save's shop TMs.
+; Input: wScriptVar = the shop's list (MART_*, one of MartTMSlots).
+; Builds that list in wTMShopMart, for `pokemart MARTTYPE_STANDARD,
+; wTMShopMart`. Until the save has bought the shop's TM it is the first item,
+; and wTMShopSlot names its slot: the shop engine then sells it once, for its
+; sale price (GetShopTMPrice). A TM that the list sells anyway is left as the
+; list has it.
+	ld a, [wScriptVar]
+	ld e, a
+	ld d, 0
+	push de ; the shop's list
+	ld hl, MartTMSlots
+.findSlot
+	ld a, [hli]
+	cp -1
+	jr z, .noTM ; not one of these shops
+	cp e
+	ld a, [hli] ; the slot
+	jr nz, .findSlot
+	ld c, a
+	push bc
+	ld [wScriptVar], a
+	farcall GetMartTM ; rolls the save's shop TMs at its first shop
+	pop bc
+	ld a, [wScriptVar]
+	ld b, a ; the TM
+	ld hl, wMartTMChoices
+	ld e, c
+	ld d, 0
+	add hl, de
+	bit MART_TM_BOUGHT_F, [hl]
+	jr z, .gotTM
+.noTM
+	ld c, 0
+.gotTM
+	pop de
+	ld hl, Marts
+	add hl, de
+	add hl, de
+	ld a, [hli]
+	ld h, [hl]
+	ld l, a
+	ld a, c
+	and a
+	jr z, .build
+; does the list sell this TM anyway?
+	push hl
+	inc hl
+.scan
+	ld a, [hli]
+	cp b
+	jr z, .inList
+	inc a ; -1 ends the list
+	jr nz, .scan
+	jr .scanned
+.inList
+	ld c, 0
+.scanned
+	pop hl
+.build
+	ld a, c
+	ld [wTMShopSlot], a
+	ld de, wTMShopMart
+	ld a, [hli] ; # items
+	ld [de], a
+	ld a, c
+	and a
+	jr z, .copy
+	ld a, [de]
+	inc a
+	ld [de], a
+	inc de
+	ld a, b
+	ld [de], a
+.copy
+	inc de
+	ld a, [hli]
+	ld [de], a
+	inc a ; -1 ends the list
+	jr nz, .copy
+	ret
+
+GetShopTMSlot:
+; Returns the slot (MARTTM_*) of the one-time TM that is the first item of the
+; open shop's list in a, or 0 and z if it has none.
+	ld a, [wMartPointer]
+	cp LOW(wTMShopMart)
+	jr nz, .none
+	ld a, [wMartPointer + 1]
+	cp HIGH(wTMShopMart)
+	jr nz, .none
+	ld a, [wTMShopSlot]
+	and a
+	ret
+
+.none
+	xor a
+	ret
+
+CheckBuyingShopTM:
+; Like GetShopTMSlot, but also 0 and z unless that TM is the item picked in
+; the buy menu.
+	ld a, [wScrollingMenuCursorPosition]
+	and a
+	jr z, GetShopTMSlot
+	xor a
+	ret
+
+GetShopTMPrice:
+; Input: a = slot (MARTTM_*). Returns what its shop charges for its TM in de.
+; The tiers are GetMartTMItem's.
+	ld de, MART_TIER1_SALE_PRICE
+	cp MARTTM_BLACKTHORN
+	ret nc
+	ld de, MART_TIER2_SALE_PRICE
+	cp MARTTM_OLIVINE
+	ret nc
+	ld de, MART_TIER3_SALE_PRICE
+	ret
+
+SellOutShopTM:
+; Called after a purchase. If it was the shop's one-time TM, mark it bought in
+; the save and take it off the list.
+	call CheckBuyingShopTM
+	ret z
+	ld e, a
+	ld d, 0
+	ld hl, wMartTMChoices
+	add hl, de
+	set MART_TM_BOUGHT_F, [hl]
+	xor a
+	ld [wTMShopSlot], a
+	ld hl, wTMShopMart
+	dec [hl] ; # items
+	inc hl
+	ld d, h
+	ld e, l
+	inc hl
+	ld bc, STRING_BUFFER_LENGTH - 3
+	call CopyBytes ; the rest of the list moves up over the TM
+	jp FarReadMart
+
+MartTMSlots:
+; shop list, the slot of the TM it sells
+	db MART_CHERRYGROVE,     MARTTM_CHERRYGROVE
+	db MART_CHERRYGROVE_DEX, MARTTM_CHERRYGROVE
+	db MART_VIOLET,          MARTTM_VIOLET
+	db MART_AZALEA,          MARTTM_AZALEA
+	db MART_ECRUTEAK,        MARTTM_ECRUTEAK
+	db MART_OLIVINE,         MARTTM_OLIVINE
+	db MART_BLACKTHORN,      MARTTM_BLACKTHORN
+	db -1 ; end
+
 ; StandardMart.MartFunctions indexes
 	const_def
 	const STANDARDMART_HOWMAYIHELPYOU ; 0
@@ -249,7 +403,12 @@ FarReadMart:
 	jr .ReadMartItem
 
 .done
-	ret
+; a shop's one-time TM costs its sale price, not the item's own price
+	call GetShopTMSlot
+	ret z
+	call GetShopTMPrice
+	ld hl, wMartItem1BCD
+	jp GetMartPrice
 
 GetMartItemPrice:
 ; Return the price of item a in BCD at hl and in tiles at wStringBuffer1.
@@ -478,6 +637,7 @@ BuyMenuLoop:
 	ld de, wMoney
 	ld bc, hMoneyTemp
 	call TakeMoney
+	call SellOutShopTM
 	ld a, MARTTEXT_HERE_YOU_GO
 	call LoadBuyMenuText
 	call JoyWaitAorB
@@ -506,12 +666,28 @@ BuyMenuLoop:
 	ret
 
 StandardMartAskPurchaseQuantity:
+	call CheckBuyingShopTM
+	jr nz, .shopTM
 	ld a, MAX_ITEM_STACK
 	ld [wItemQuantity], a
 	ld a, MARTTEXT_HOW_MANY
 	call LoadBuyMenuText
 	farcall SelectQuantityToBuy
 	call ExitMenu
+	ret
+
+.shopTM
+; one per save, for its sale price: there is no quantity to choose
+	call GetShopTMPrice
+	ld a, 1
+	ld [wItemQuantityChange], a
+	xor a
+	ldh [hMoneyTemp], a
+	ld a, d
+	ldh [hMoneyTemp + 1], a
+	ld a, e
+	ldh [hMoneyTemp + 2], a
+	and a ; no carry: go on to confirm the purchase
 	ret
 
 MartConfirmPurchase:

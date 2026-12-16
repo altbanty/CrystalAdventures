@@ -6,10 +6,8 @@
 ; fought on a scaled map, so data/trainers/parties.asm stores those trainers
 ; (leaders included) at their base levels, as if nothing had been done yet.
 
-LADDER_BASE_CAP   EQU 30
-LADDER_STEP       EQU 2
-LADDER_FINAL_CAP  EQU 45
-NUM_LADDER_EVENTS EQU 4
+; LADDER_BASE_CAP, LADDER_STEP, LADDER_FINAL_CAP and NUM_LADDER_EVENTS are in
+; constants/misc_constants.asm, where map scripts can see them too.
 
 CountLadderEvents:
 ; a = c = number of cap events done (0-4)
@@ -40,19 +38,53 @@ CountLadderEvents:
 	ld a, c
 	ret
 
-SetLadderLevelCap::
-; callasm: set the level cap from the cap events done
+GetLadderCap:
+; b = the level cap that goes with the cap events done so far
 	call CountLadderEvents
 	cp NUM_LADDER_EVENTS
 	ld b, LADDER_FINAL_CAP
-	jr nc, .got_cap
+	ret nc
 	assert LADDER_STEP == 2
 	add a
 	add LADDER_BASE_CAP
 	ld b, a
-.got_cap
-	ld a, b
-	ld [wLevelCap], a
+	ret
+
+SetLadderLevelCap::
+; callasm: raise the level cap to the one for the cap events done
+	call GetLadderCap
+	jr RaiseLevelCapTo
+
+LadderCapIsCurrent::
+; callasm: wScriptVar = TRUE if the level cap is the one this cap event gives,
+; so the script may say it was raised. FALSE if something done earlier (Clair,
+; say) had already taken the cap higher and this event left it alone.
+	call GetLadderCap
+	ld a, [wLevelCap]
+	sub b
+	ld a, TRUE
+	jr z, .done
+	dec a ; FALSE
+.done
+	ld [wScriptVar], a
+	ret
+
+RaiseLevelCap::
+; callasm, from the `raiselevelcap` script macro: raise the level cap to
+; wScriptVar.
+	ld a, [wScriptVar]
+	ld b, a
+	; fallthrough
+RaiseLevelCapTo:
+; Raise the level cap to b. The player can do the cap events (gyms, the
+; hideout, the League) in almost any order, and an event NEVER lowers the cap:
+; if it is already b or more it stays as it is. Every cap event comes through
+; here; only starting a new game writes wLevelCap directly.
+	ld hl, wLevelCap
+	ld a, [hl]
+	cp b
+	ret nc
+	ld [hl], b
 	ret
 
 LadderTierBase::

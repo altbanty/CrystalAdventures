@@ -33,33 +33,9 @@ GetPartyNickname:
 	call CopyName2
 	ret
 
-CheckEngineFlag:
-; Check engine flag de
-; Return carry if flag is not set
-	ld b, CHECK_FLAG
-	farcall EngineFlagAction
-	ld a, c
-	and a
-	jr nz, .isset
-	scf
-	ret
-.isset
-	xor a
-	ret
-
-CheckBadge:
-; Check engine flag a (ENGINE_ZEPHYRBADGE thru ENGINE_EARTHBADGE)
-; Display "Badge required" text and return carry if the badge is not owned
-	call CheckEngineFlag
-	ret nc
-	ld hl, .BadgeRequiredText
-	call MenuTextboxBackup ; push text to queue
-	scf
-	ret
-
-.BadgeRequiredText:
-	text_far _BadgeRequiredText
-	text_end
+; No field move needs a badge: CUT, FLASH, SURF, FLY, STRENGTH, WHIRLPOOL and
+; WATERFALL work as soon as a party #MON knows them. The level cap is the
+; only limit on how far ahead the player can go.
 
 CheckPartyMove:
 ; Check if a monster in your party has move d.
@@ -130,16 +106,10 @@ CutFunction:
 	dw .FailCut
 
 .CheckAble:
-	ld de, ENGINE_HIVEBADGE
-	call CheckBadge
-	jr c, .nohivebadge
+; Cut (no badge requirement)
 	call CheckMapForSomethingToCut
 	jr c, .nothingtocut
 	ld a, $1
-	ret
-
-.nohivebadge
-	ld a, $80
 	ret
 
 .nothingtocut
@@ -278,10 +248,7 @@ FlashFunction:
 	ret
 
 .CheckUseFlash:
-; Flash
-	ld de, ENGINE_ZEPHYRBADGE
-	farcall CheckBadge
-	jr c, .nozephyrbadge
+; Flash (no badge requirement)
 	push hl
 	farcall SpecialAerodactylChamber
 	pop hl
@@ -296,10 +263,6 @@ FlashFunction:
 
 .notadarkcave
 	call FieldMoveFailed
-	ld a, $80
-	ret
-
-.nozephyrbadge
 	ld a, $80
 	ret
 
@@ -622,11 +585,7 @@ WaterfallFunction:
 	ret
 
 .TryWaterfall:
-; Waterfall
-	ld de, ENGINE_RISINGBADGE
-	farcall CheckBadge
-	ld a, $80
-	ret c
+; Waterfall (no badge requirement)
 	call CheckMapCanWaterfall
 	jr c, .failed
 	ld hl, Script_WaterfallFromMenu
@@ -693,9 +652,7 @@ TryWaterfallOW::
 	ld d, WATERFALL
 	call CheckPartyMove
 	jr c, .failed
-	ld de, ENGINE_RISINGBADGE
-	call CheckEngineFlag
-	jr c, .failed
+	; no badge requirement
 	call CheckMapCanWaterfall
 	jr c, .failed
 	ld a, BANK(Script_AskWaterfall)
@@ -1075,9 +1032,7 @@ WhirlpoolFunction:
 	dw .FailWhirlpool
 
 .TryWhirlpool:
-	ld de, ENGINE_GLACIERBADGE
-	call CheckBadge
-	jr c, .noglacierbadge
+; Whirlpool (no badge requirement)
 	call TryWhirlpoolMenu
 	jr c, .failed
 	ld a, $1
@@ -1085,10 +1040,6 @@ WhirlpoolFunction:
 
 .failed
 	ld a, $2
-	ret
-
-.noglacierbadge
-	ld a, $80
 	ret
 
 .DoWhirlpool:
@@ -1169,9 +1120,7 @@ TryWhirlpoolOW::
 	ld d, WHIRLPOOL
 	call CheckPartyMove
 	jr c, .failed
-	ld de, ENGINE_GLACIERBADGE
-	call CheckEngineFlag
-	jr c, .failed
+	; no badge requirement
 	call TryWhirlpoolMenu
 	jr c, .failed
 	ld a, BANK(Script_AskWhirlpoolOW)
@@ -1782,29 +1731,45 @@ LoadRivalTrainer::
 
 ; --- End Randomized Starter Selection ---
 
-; --- Randomized One-Time TM Sales at Pokemarts ---
+; --- Randomized TMs at Pokemarts ---
+
+; The tiers, their sizes and their counter prices are described in
+; constants/mart_constants.asm. The Goldenrod 5F counter and Mahogany Mart
+; pick from the same tiers.
+
+mart_tier_tms: MACRO
+; counter price, then the TMs: emits them and checks each one's item price
+__mart_tier_price = \1
+	rept _NARG - 1
+	shift
+__mart_tier_tm = \1
+	db \1
+	assert ITEM_PRICE_{d:__mart_tier_tm} == __mart_tier_price, "\1 is priced differently in data/items/attributes.asm than its shop tier"
+	endr
+ENDM
 
 InitMartTMs::
-; Initialize all 8 mart TM slot choices if not already done.
+; Initialize all NUM_MART_TM_SLOTS mart TM slot choices if not already done.
+	assert NUM_MART_TM_SLOTS == 8
 ; Each slot gets a random index into its tier's TM pool.
 	ld a, [wMartTMChoices]
 	bit 7, a
 	ret nz ; already initialized
 
-	; Slots 1-4: Tier 3 (32 TMs)
+	; Slots 1-4: Tier 3
 	ld hl, wMartTMChoices + 1
 	ld b, 4
-	ld c, 32
+	ld c, NUM_MART_TIER3_TMS
 	call .FillSlots
 
-	; Slots 5-7: Tier 2 (30 TMs)
+	; Slots 5-7: Tier 2
 	ld b, 3
-	ld c, 30
+	ld c, NUM_MART_TIER2_TMS
 	call .FillSlots
 
-	; Slot 8: Tier 1 (17 TMs)
+	; Slot 8: Tier 1
 	ld b, 1
-	ld c, 17
+	ld c, NUM_MART_TIER1_TMS
 	call .FillSlots
 
 	; Set initialized flag
@@ -1826,122 +1791,13 @@ InitMartTMs::
 	jr nz, .FillSlots
 	ret
 
-CheckMartTM::
-; Input: wScriptVar = mart slot index (1-8).
-; Calls InitMartTMs, then checks if TM already bought.
-; Output: wScriptVar = TM item constant, or 0 if bought.
-; Also builds "TM## MOVENAME" in wStringBuffer3.
+GetMartTM::
+; Input: wScriptVar = mart TM slot (MARTTM_*).
+; Output: wScriptVar = the TM item this save's shop sells in that slot.
+; Rolls the save's shop TMs the first time it is called.
 	call InitMartTMs
-
-	; Load slot byte
 	ld a, [wScriptVar]
-	ld e, a
-	ld d, 0
-	ld hl, wMartTMChoices
-	add hl, de
-	ld a, [hl]
-
-	; Check bought flag (bit 7)
-	bit 7, a
-	jr z, .notBought
-	xor a
-	ld [wScriptVar], a
-	ret
-
-.notBought:
-	; a = TM index within tier; get the TM item constant
-	push af ; save raw slot byte
-	ld a, [wScriptVar]
-	call GetMartTMItem ; a = TM item constant
-	pop bc ; discard saved byte
-
-	; Store TM item in wScriptVar
-	ld [wScriptVar], a
-
-	; Build "TM## MOVENAME" in wStringBuffer3
-	; Step 1: Get "TM##" into wStringBuffer1
-	ld [wNamedObjectIndex], a
-	call GetItemName ; wStringBuffer1 = "TM##", de = wStringBuffer1
-
-	; Step 2: Copy "TM##" from wStringBuffer1 to wStringBuffer3
-	; de = wStringBuffer1 (source), find end to know length
-	ld hl, wStringBuffer3
-	ld de, wStringBuffer1
-.copyTMName:
-	ld a, [de]
-	cp "@"
-	jr z, .doneCopyTM
-	ld [hli], a
-	inc de
-	jr .copyTMName
-.doneCopyTM:
-	; hl now points to end of "TM##" in wStringBuffer3
-	; Append " " separator
-	ld [hl], " "
-	inc hl
-	push hl ; save dest pointer
-
-	; Step 3: Get the move name
-	; Convert TM item → TM number → move ID → move name
-	ld a, [wScriptVar]
-	ld [wCurItem], a
-	ld c, a
-	farcall GetTMHMNumber ; c = TM number (1-based)
-	ld a, c
-	ld [wTempTMHM], a
-	predef GetTMHMMove ; wTempTMHM = move ID
-	ld a, [wTempTMHM]
-	ld [wNamedObjectIndex], a
-	call GetMoveName ; wStringBuffer1 = move name, de = wStringBuffer1
-
-	; Step 4: Append move name to wStringBuffer3
-	pop hl ; hl = dest in wStringBuffer3 after "TM## "
-	ld de, wStringBuffer1
-.copyMoveName:
-	ld a, [de]
-	ld [hli], a
-	cp "@"
-	jr nz, .incAndCopy
-	ret
-.incAndCopy:
-	inc de
-	jr .copyMoveName
-
-GiveMartTM::
-; Input: wScriptVar = mart slot index (1-8).
-; Gives the TM to the player and marks it as bought.
-; Output: wScriptVar = 1 (success) or 0 (bag full).
-	ld a, [wScriptVar]
-	push af ; save slot index
-
-	; Get the TM item constant
-	call GetMartTMItem ; a = TM item
-
-	; Give the item
-	ld [wCurItem], a
-	ld a, 1
-	ld [wItemQuantityChange], a
-	ld hl, wNumItems
-	call ReceiveItem
-	pop bc ; b = slot index
-	jr nc, .bagFull
-
-	; Mark slot as bought (set bit 7)
-	ld a, b
-	ld e, a
-	ld d, 0
-	ld hl, wMartTMChoices
-	add hl, de
-	ld a, [hl]
-	or %10000000
-	ld [hl], a
-
-	ld a, 1
-	ld [wScriptVar], a
-	ret
-
-.bagFull:
-	xor a
+	call GetMartTMItem
 	ld [wScriptVar], a
 	ret
 
@@ -1954,9 +1810,9 @@ GetMartTMItem::
 	; Determine tier based on slot index
 	; Slots 1-4 → Tier3, 5-7 → Tier2, 8 → Tier1
 	ld b, a ; b = slot index
-	cp 5
+	cp MARTTM_OLIVINE
 	jr c, .tier3
-	cp 8
+	cp MARTTM_BLACKTHORN
 	jr c, .tier2
 	; slot 8 → tier 1
 	ld hl, MartTier1TMs
@@ -1976,7 +1832,7 @@ GetMartTMItem::
 	ld hl, wMartTMChoices
 	add hl, de
 	ld a, [hl]
-	and %00011111 ; extract TM pool index (bits 4-0)
+	and MART_TM_INDEX_MASK ; the TM's index within its tier
 	pop hl ; restore table base
 
 	; Index into the table
@@ -1989,38 +1845,51 @@ GetMartTMItem::
 	pop bc
 	ret
 
-MartTier3TMs: ; 32 TMs - $2,500
-	db TM_HEADBUTT, TM_ROLLOUT, TM_ROAR, TM_ROCK_SMASH
-	db TM_HIDDEN_POWER, TM_SUNNY_DAY, TM_SNORE, TM_ICY_WIND
-	db TM_RAIN_DANCE, TM_ENDURE, TM_FRUSTRATION, TM_MUD_SLAP, TM_DOUBLE_TEAM
-	db TM_SANDSTORM, TM_SWIFT, TM_DEFENSE_CURL, TM_DREAM_EATER
-	db TM_ATTRACT, TM_THIEF, TM_FURY_CUTTER, TM_NIGHTMARE
+MartTier3TMs:: ; 1,000 each
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_HEADBUTT, TM_ROLLOUT, TM_ROAR, TM_ROCK_SMASH
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_HIDDEN_POWER, TM_SUNNY_DAY, TM_SNORE, TM_ICY_WIND
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_RAIN_DANCE, TM_ENDURE, TM_FRUSTRATION, TM_MUD_SLAP, TM_DOUBLE_TEAM
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_SANDSTORM, TM_SWIFT, TM_DEFENSE_CURL, TM_DREAM_EATER
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_ATTRACT, TM_THIEF, TM_FURY_CUTTER, TM_NIGHTMARE
 	; Gen 1 T3 TMs
-	db TM_MEGA_PUNCH, TM_MEGA_KICK, TM_TAKE_DOWN, TM_DRAGON_RAGE
-	db TM_WHIRLWIND, TM_PSYWAVE, TM_HORN_DRILL
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_MEGA_PUNCH, TM_MEGA_KICK, TM_TAKE_DOWN, TM_DRAGON_RAGE
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_WHIRLWIND, TM_PSYWAVE, TM_HORN_DRILL
 	; Phase 2 Gen 1 TMs
-	db TM_RAGE, TM_BIDE, TM_RAZOR_WIND, TM_SKULL_BASH
-	assert MartTier2TMs - MartTier3TMs <= 32
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_RAGE, TM_BIDE, TM_RAZOR_WIND, TM_SKULL_BASH
+	; later-generation TMs
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_FAKE_TEARS
+	; moved down from Tier 2
+	mart_tier_tms MART_TIER3_COUNTER_PRICE, TM_WATER_GUN, TM_EGG_BOMB
+	assert MartTier2TMs - MartTier3TMs == NUM_MART_TIER3_TMS
 
-MartTier2TMs: ; 30 TMs - $5,000
-	db TM_DYNAMICPUNCH, TM_CURSE, TM_TOXIC, TM_ZAP_CANNON, TM_PROTECT
-	db TM_GIGA_DRAIN, TM_IRON_TAIL, TM_DRAGONBREATH, TM_RETURN, TM_DIG
-	db TM_ICE_PUNCH, TM_SLEEP_TALK, TM_THUNDERPUNCH, TM_REST, TM_STEEL_WING
-	db TM_FIRE_PUNCH
+MartTier2TMs:: ; 2,000 each
+	mart_tier_tms MART_TIER2_COUNTER_PRICE, TM_DYNAMICPUNCH, TM_CURSE, TM_TOXIC, TM_ZAP_CANNON, TM_PROTECT
+	mart_tier_tms MART_TIER2_COUNTER_PRICE, TM_GIGA_DRAIN, TM_IRON_TAIL, TM_DRAGONBREATH, TM_RETURN, TM_DIG
+	mart_tier_tms MART_TIER2_COUNTER_PRICE, TM_ICE_PUNCH, TM_SLEEP_TALK, TM_THUNDERPUNCH, TM_REST, TM_STEEL_WING
+	mart_tier_tms MART_TIER2_COUNTER_PRICE, TM_FIRE_PUNCH
 	; Gen 1 T2 TMs
-	db TM_COUNTER, TM_SEISMIC_TOSS, TM_SOFTBOILED, TM_SELFDESTRUCT
-	db TM_SKY_ATTACK, TM_TRI_ATTACK, TM_SUBMISSION, TM_MIMIC
-	db TM_MEGA_DRAIN, TM_PAY_DAY, TM_METRONOME
+	mart_tier_tms MART_TIER2_COUNTER_PRICE, TM_COUNTER, TM_SEISMIC_TOSS, TM_SOFTBOILED, TM_SELFDESTRUCT
+	mart_tier_tms MART_TIER2_COUNTER_PRICE, TM_SKY_ATTACK, TM_TRI_ATTACK, TM_SUBMISSION, TM_MIMIC
+	mart_tier_tms MART_TIER2_COUNTER_PRICE, TM_MEGA_DRAIN, TM_PAY_DAY, TM_METRONOME
 	; Phase 2 Gen 1 TMs
-	db TM_BUBBLEBEAM, TM_WATER_GUN, TM_EGG_BOMB
-	assert MartTier1TMs - MartTier2TMs <= 32
+	mart_tier_tms MART_TIER2_COUNTER_PRICE, TM_BUBBLEBEAM
+MartTier2TMsEnd:
+	assert MartTier2TMsEnd - MartTier2TMs == NUM_MART_TIER2_TMS
+	; Water Gun and Egg Bomb are Tier 3 TMs now. They stay here, past what a
+	; new save can roll, for saves that rolled them in a Tier 2 slot before.
+	db TM_WATER_GUN, TM_EGG_BOMB
 
-MartTier1TMs: ; 17 TMs - $10,000
-	db TM_BLIZZARD, TM_HYPER_BEAM, TM_SOLARBEAM, TM_THUNDER, TM_EARTHQUAKE
-	db TM_PSYCHIC_M, TM_SHADOW_BALL, TM_SLUDGE_BOMB, TM_FIRE_BLAST
+MartTier1TMs: ; 3,000 each
+	mart_tier_tms MART_TIER1_COUNTER_PRICE, TM_BLIZZARD, TM_HYPER_BEAM, TM_SOLARBEAM, TM_THUNDER, TM_EARTHQUAKE
+	mart_tier_tms MART_TIER1_COUNTER_PRICE, TM_PSYCHIC_M, TM_SHADOW_BALL, TM_SLUDGE_BOMB, TM_FIRE_BLAST
 	; Gen 1 T1 TMs
-	db TM_BODY_SLAM, TM_SWORDS_DANCE, TM_THUNDER_WAVE, TM_ROCK_SLIDE
-	db TM_SUBSTITUTE, TM_DOUBLE_EDGE, TM_REFLECT, TM_EXPLOSION
+	mart_tier_tms MART_TIER1_COUNTER_PRICE, TM_BODY_SLAM, TM_SWORDS_DANCE, TM_THUNDER_WAVE, TM_ROCK_SLIDE
+	mart_tier_tms MART_TIER1_COUNTER_PRICE, TM_SUBSTITUTE, TM_DOUBLE_EDGE, TM_REFLECT, TM_EXPLOSION
+MartTier1TMsEnd:
+	assert MartTier1TMsEnd - MartTier1TMs == NUM_MART_TIER1_TMS
+	assert NUM_MART_TIER3_TMS <= MART_TM_INDEX_MASK + 1
+	assert MartTier1TMs - MartTier2TMs <= MART_TM_INDEX_MASK + 1
+	assert NUM_MART_TIER1_TMS <= MART_TM_INDEX_MASK + 1
 
 ; --- End Randomized One-Time TM Sales ---
 
@@ -2325,10 +2194,7 @@ TryCutOW::
 	ld d, CUT
 	call CheckPartyMove
 	jr c, .cant_cut
-
-	ld de, ENGINE_HIVEBADGE
-	call CheckEngineFlag
-	jr c, .cant_cut
+	; no badge requirement
 
 	ld a, BANK(AskCutScript)
 	ld hl, AskCutScript
@@ -2432,19 +2298,19 @@ BuildGoldenrod5FMart::
 	; --- Initialize TM choices ---
 	ld hl, wGoldenrod5FTMChoices
 
-	; Slots 0-2: Tier 3 (32 TMs)
+	; Slots 0-2: Tier 3
 	ld b, 3
-	ld c, 32
+	ld c, NUM_MART_TIER3_TMS
 	call .FillSlots
 
-	; Slots 3-4: Tier 2 (30 TMs)
+	; Slots 3-4: Tier 2
 	ld b, 2
-	ld c, 30
+	ld c, NUM_MART_TIER2_TMS
 	call .FillSlots
 
-	; Slot 5: Tier 1 (17 TMs)
+	; Slot 5: Tier 1
 	ld b, 1
-	ld c, 17
+	ld c, NUM_MART_TIER1_TMS
 	call .FillSlots
 
 	; Set initialized flag (bit 7 of byte 0)
@@ -2518,7 +2384,7 @@ GetGoldenrod5FTMItem:
 	ld hl, wGoldenrod5FTMChoices
 	add hl, de
 	ld a, [hl]
-	and %00011111 ; extract TM pool index (bits 4-0)
+	and MART_TM_INDEX_MASK ; the TM's index within its tier
 	pop hl ; restore table base
 
 	; Index into tier table (in bank3)

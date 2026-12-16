@@ -12,7 +12,6 @@
 	db 1 ; step cycles to hatch
 	db 5 ; unknown 2
 	INCBIN "gfx/pokemon/togepi/front.dimensions"
-	dw NULL, NULL ; unused (beta front/back pics)
 	db GROWTH_FAST ; growth rate
 	dn EGG_NONE, EGG_NONE ; egg groups
 

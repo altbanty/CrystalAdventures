@@ -187,8 +187,7 @@ PrintPartyMonPage1:
 	ld [hl], "."
 	inc hl
 	ld de, wNamedObjectIndex
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
-	call PrintNum
+	call PrintDexNumber
 	hlcoord 1, 9
 	ld de, PrintParty_OTString
 	call PlaceString

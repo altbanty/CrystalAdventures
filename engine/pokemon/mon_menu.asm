@@ -9,7 +9,7 @@ HasNoItems:
 	and a
 	ret nz
 	ld hl, wTMsHMs
-	ld b, NUM_TMS + NUM_HMS
+	ld b, wTMsHMsEnd - wTMsHMs ; any count or flag set
 .loop
 	ld a, [hli]
 	and a

@@ -251,4 +251,8 @@ AnimationIdlePointers:
 	dw LugiaAnimationIdle
 	dw HoOhAnimationIdle
 	dw CelebiAnimationIdle
+	dw MunchlaxAnimationIdle
+	dw EggAnimationIdle ; EGG (PokeAnim_IsEgg handles it before this table is read)
+	assert_table_length EGG
+	dw BonslyAnimationIdle
 	assert_table_length NUM_POKEMON

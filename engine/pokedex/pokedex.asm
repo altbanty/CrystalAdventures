@@ -1775,8 +1775,7 @@ Pokedex_DrawDexEntryScreenBG:
 	ld a, $e8 ; .
 	ld [hli], a
 	ld de, wTempSpecies
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
-	call PrintNum
+	call PrintDexNumber
 ; up/down arrow indicators
 	hlcoord 19, 0
 	ld [hl], $3f
@@ -2380,8 +2379,7 @@ Pokedex_PrintNumberIfOldMode:
 	ld de, -SCREEN_WIDTH
 	add hl, de
 	ld de, wTempSpecies
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
-	call PrintNum
+	call PrintDexNumber
 	pop hl
 	ret
 
@@ -2476,7 +2474,7 @@ Pokedex_OrderMonsByMode:
 .NewMode:
 	ld de, NewPokedexOrder
 	ld hl, wPokedexOrder
-	ld c, NUM_POKEMON
+	ld c, NUM_DEX_POKEMON
 .loopnew
 	ld a, [de]
 	inc de
@@ -2489,18 +2487,22 @@ Pokedex_OrderMonsByMode:
 .OldMode:
 	ld hl, wPokedexOrder
 	ld a, $1
-	ld c, NUM_POKEMON
+	ld c, NUM_DEX_POKEMON
 .loopold
 	ld [hli], a
 	inc a
+	cp EGG ; has an id, but is not a Pokémon
+	jr nz, .not_egg
+	inc a
+.not_egg
 	dec c
 	jr nz, .loopold
 	call .FindLastSeen
 	ret
 
 .FindLastSeen:
-	ld hl, wPokedexOrder + NUM_POKEMON - 1
-	ld d, NUM_POKEMON
+	ld hl, wPokedexOrder + NUM_DEX_POKEMON - 1
+	ld d, NUM_DEX_POKEMON
 	ld e, d
 .loopfindend
 	ld a, [hld]
@@ -2520,7 +2522,7 @@ Pokedex_ABCMode:
 	ld [wDexListingEnd], a
 	ld hl, wPokedexOrder
 	ld de, AlphabeticalPokedexOrder
-	ld c, NUM_POKEMON
+	ld c, NUM_DEX_POKEMON
 .loop1abc
 	push bc
 	ld a, [de]
@@ -2541,7 +2543,7 @@ Pokedex_ABCMode:
 	ld a, [wDexListingEnd]
 	ld c, 0
 .loop2abc
-	cp NUM_POKEMON
+	cp NUM_DEX_POKEMON
 	jr z, .doneabc
 	ld [hl], c
 	inc hl
@@ -2756,7 +2758,7 @@ Pokedex_SearchForMons:
 	ld [wDexConvertedMonType], a
 	ld hl, wPokedexOrder
 	ld de, wPokedexOrder
-	ld c, NUM_POKEMON
+	ld c, NUM_DEX_POKEMON
 	xor a
 	ld [wDexSearchResultCount], a
 .loop
@@ -2803,7 +2805,7 @@ Pokedex_SearchForMons:
 	ld c, 0
 
 .zero_remaining_mons
-	cp NUM_POKEMON
+	cp NUM_DEX_POKEMON
 	jr z, .done
 	ld [hl], c
 	inc hl

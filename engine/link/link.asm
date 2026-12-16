@@ -450,6 +450,7 @@ endc
 	ld de, wOTPartyMons
 	ld bc, wOTPartyDataEnd - wOTPartyMons
 	call CopyBytes
+	call Link_RestoreOTPartySpecies
 
 	ld a, LOW(wOTPartyMonOTs)
 	ld [wUnusedNamesPointer], a
@@ -853,6 +854,60 @@ Link_PrepPartyData_Gen1:
 	ld l, c
 	ret
 
+Link_MaskNoDataSpecies:
+; de points just past the party count and species list in the link buffer.
+; BONSLY's id equals SERIAL_NO_DATA_BYTE, which the other side drops from
+; anything it receives. The party structs are protected by the patch lists
+; (FixDataForLinkTransfer), but the species list comes before the part they
+; cover. Send SUDOWOODO in its place; Link_RestoreOTPartySpecies on the
+; receiving side puts the real species back from the party structs.
+	assert BONSLY == SERIAL_NO_DATA_BYTE
+	push de
+	ld h, d
+	ld l, e
+	ld b, PARTY_LENGTH + 1
+.loop
+	dec hl
+	ld a, [hl]
+	cp SERIAL_NO_DATA_BYTE
+	jr nz, .next
+	ld [hl], SUDOWOODO
+.next
+	dec b
+	jr nz, .loop
+	pop de
+	ret
+
+Link_RestoreOTPartySpecies:
+; Set each entry of the other player's species list from that Pokémon's own
+; data, leaving EGG entries alone. For a list that arrived intact this
+; changes nothing; it undoes Link_MaskNoDataSpecies.
+	ld a, [wOTPartyCount]
+	and a
+	ret z
+	cp PARTY_LENGTH + 1
+	ret nc
+	ld b, a
+	ld hl, wOTPartySpecies
+	ld de, wOTPartyMon1Species
+.loop
+	ld a, [hl]
+	cp EGG
+	jr z, .next
+	ld a, [de]
+	ld [hl], a
+.next
+	inc hl
+	ld a, e
+	add PARTYMON_STRUCT_LENGTH
+	ld e, a
+	jr nc, .no_carry
+	inc d
+.no_carry
+	dec b
+	jr nz, .loop
+	ret
+
 Link_PrepPartyData_Gen2:
 	ld de, wLinkData
 	ld a, SERIAL_PREAMBLE_BYTE
@@ -870,6 +925,7 @@ Link_PrepPartyData_Gen2:
 	ld hl, wPartyCount
 	ld bc, 1 + PARTY_LENGTH + 1
 	call CopyBytes
+	call Link_MaskNoDataSpecies
 
 	ld hl, wPlayerID
 	ld bc, 2

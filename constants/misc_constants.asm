@@ -47,3 +47,10 @@ MAX_DAY_CARE_EXP EQU $500000
 
 ; hall of fame
 HOF_MASTER_COUNT EQU 200
+
+; Cap ladder for gyms 5-7 and the Mahogany hideout
+; (engine/battle/trainer_scaling.asm)
+LADDER_BASE_CAP   EQU 30 ; level cap after Morty, with no cap event done
+LADDER_STEP       EQU 2  ; added to the cap, and to scaled trainers, per cap event
+LADDER_FINAL_CAP  EQU 45 ; level cap once all the cap events are done
+NUM_LADDER_EVENTS EQU 4

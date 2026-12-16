@@ -170,12 +170,9 @@ REPT NUM_HMS
 ENDR
 	assert_table_length NUM_ITEMS + NUM_TMS + NUM_HMS
 ; padding to $ff
+rept $ff - (NUM_ITEMS + NUM_TMS + NUM_HMS)
 	dw TeruSama26Desc
-	dw TeruSama26Desc
-	dw TeruSama26Desc
-	dw TeruSama26Desc
-	dw TeruSama26Desc
-	dw TeruSama26Desc
+endr
 	assert_table_length $ff
 
 MasterBallDesc:

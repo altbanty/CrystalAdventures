@@ -251,4 +251,8 @@ BitmasksPointers:
 	dw LugiaBitmasks
 	dw HoOhBitmasks
 	dw CelebiBitmasks
+	dw MunchlaxBitmasks
+	dw EggBitmasks ; EGG (PokeAnim_IsEgg handles it before this table is read)
+	assert_table_length EGG
+	dw BonslyBitmasks
 	assert_table_length NUM_POKEMON

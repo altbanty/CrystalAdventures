@@ -257,8 +257,8 @@ MonMenuIconPals:
 	icon_pals BLUE,   TEAL   ; LUGIA
 	icon_pals RED,    BROWN  ; HO_OH
 	icon_pals GREEN,  PINK   ; CELEBI
-	assert_table_length NUM_POKEMON
-
-	icon_pals RED,    RED    ; 252
+	icon_pals TEAL,   BLUE   ; MUNCHLAX
 	icon_pals RED,    BLUE   ; EGG
-	icon_pals RED,    RED    ; 254
+	assert_table_length EGG
+	icon_pals GREEN,  RED    ; BONSLY
+	assert_table_length NUM_POKEMON

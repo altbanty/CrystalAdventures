@@ -94,6 +94,7 @@ Aerogod, Disq, Karlos, ZuperZACH, Regi, Isona, Bricemck, Daily, Tiberios, Sable,
 ### Sprite Artists
 - **Overworld**: Katt, Karlos
 - **Party**: Chamber, Soloo993, Blue Emerald, Lake, Neslug, Pikachu25, Tom Wang, Seasick
+- **Bonsly, Munchlax**: bloodless (BloodlessNS), from Polished Crystal by Rangi42. Munchlax animation by SCMidna and Freeline, via the pokecrystal wiki's "Add a new Pokémon" tutorial. Details in `docs/Sprite_Credits.md`.
 
 ### Code Contributors
 Rangi42, Idain, DamienDoury, Sylvie, aaaaaa123456789, SonicRay100, Edtv-thevoid, coco-bandicoot, MajorAgnostic, KDLPro, Nick-PC, XaeroChill, NobodySociety, Nayru62

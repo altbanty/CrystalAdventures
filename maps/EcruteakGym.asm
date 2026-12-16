@@ -129,6 +129,10 @@ EcruteakGymMortyScript:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
+	; The Fog Badge is not on the cap ladder, so it raised the cap only if
+	; the cap is now the ladder's first step.
+	readmem wLevelCap
+	ifnotequal LADDER_BASE_CAP, .SkipLevelCapText
 	farwritetext LevelCapRaisedText
 	waitbutton
 .SkipLevelCapText:

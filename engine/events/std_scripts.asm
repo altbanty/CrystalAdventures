@@ -1954,28 +1954,28 @@ KantoLevelCapUpdateScript:
 	ifequal 10, .TenBadgeCap
 	ifequal 9,  .NineBadgeCap
 .NineBadgeCap:
-	loadmem wLevelCap, 62 ; update level cap for hard mode
+	raiselevelcap 62
 	sjump .LevelCapScriptEnd
 .TenBadgeCap:
-	loadmem wLevelCap, 63 ; update level cap for hard mode
+	raiselevelcap 63
 	sjump .LevelCapScriptEnd
 .ElevenBadgeCap:
-	loadmem wLevelCap, 64 ; update level cap for hard mode
+	raiselevelcap 64
 	sjump .LevelCapScriptEnd
 .TwelveBadgeCap:
-	loadmem wLevelCap, 66 ; update level cap for hard mode
+	raiselevelcap 66
 	sjump .LevelCapScriptEnd
 .ThirteenBadgeCap:
-	loadmem wLevelCap, 66 ; update level cap for hard mode
+	raiselevelcap 66
 	sjump .LevelCapScriptEnd
 .FourteenBadgeCap:
-	loadmem wLevelCap, 67 ; update level cap for hard mode
+	raiselevelcap 67
 	sjump .LevelCapScriptEnd
 .FifteenBadgeCap:
-	loadmem wLevelCap, 69 ; update level cap for hard mode
+	raiselevelcap 69
 	sjump .LevelCapScriptEnd
 .SixteenBadgeCap:
-	loadmem wLevelCap, 69 ; update level cap for hard mode
+	raiselevelcap 69
 	sjump .LevelCapScriptEnd
 .DontUpdateBadge
 .LevelCapScriptEnd:

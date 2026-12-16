@@ -192,6 +192,8 @@ endr
 GetCryIndex::
 	and a
 	jr z, .no
+	cp EGG ; has an id below NUM_POKEMON, but no cry
+	jr z, .no
 	cp NUM_POKEMON + 1
 	jr nc, .no
 
@@ -203,6 +205,25 @@ GetCryIndex::
 
 .no
 	scf
+	ret
+
+PrintDexNumber::
+; Print the Pokédex number of the species at [de] to hl: three digits with
+; leading zeros. EGG takes an id but is not a Pokémon, so a species above
+; EGG is numbered one below its id. [de] is left as it was.
+	ld a, [de]
+	push af
+	cp EGG + 1
+	jr c, .print
+	dec a
+	ld [de], a
+.print
+	push de
+	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
+	call PrintNum
+	pop de
+	pop af
+	ld [de], a
 	ret
 
 PrintLevel::
@@ -267,24 +288,10 @@ GetBaseData::
 	jr .end
 
 .egg
-	ld de, UnusedEggPic
-
 ; Sprite dimensions
 	ld b, $55 ; 5x5
 	ld hl, wBasePicSize
 	ld [hl], b
-
-; Beta front and back sprites
-; (see pokegold-spaceworld's data/pokemon/base_stats/*)
-	ld hl, wBaseUnusedFrontpic
-	ld [hl], e
-	inc hl
-	ld [hl], d
-	inc hl
-	ld [hl], e
-	inc hl
-	ld [hl], d
-	jr .end ; useless
 
 .end
 ; Replace Pokedex # with species

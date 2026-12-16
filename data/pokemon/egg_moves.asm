@@ -432,7 +432,7 @@ AerodactylEggMoves:
 	db FORESIGHT
 	db -1 ; end
 
-SnorlaxEggMoves:
+MunchlaxEggMoves:
 	db LICK
 	db -1 ; end
 
@@ -566,7 +566,7 @@ MarillEggMoves:
 	db FORESIGHT
 	db -1 ; end
 
-SudowoodoEggMoves:
+BonslyEggMoves:
 	db SELFDESTRUCT
 	db -1 ; end
 

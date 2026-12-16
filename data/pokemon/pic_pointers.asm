@@ -508,9 +508,11 @@ PokemonPicPointers::
 	dba_pic HoOhBackpic
 	dba_pic CelebiFrontpic
 	dba_pic CelebiBackpic
-	assert_table_length NUM_POKEMON
-	dbw -1, -1 ; unused
-	dbw -1, -1 ; unused
+	dba_pic MunchlaxFrontpic
+	dba_pic MunchlaxBackpic
 	dba_pic EggPic
 	dbw -1, -1 ; unused
 	assert_table_length EGG
+	dba_pic BonslyFrontpic
+	dba_pic BonslyBackpic
+	assert_table_length NUM_POKEMON

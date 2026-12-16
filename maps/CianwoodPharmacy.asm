@@ -31,33 +31,8 @@ CianwoodPharmacist:
 	end
 
 .Mart:
-	setval 7
-	callasm CheckMartTM
-	iffalse .SkipTM
-	writetext CianwoodPharmacyTMOfferText
-	yesorno
-	iffalse .SkipTM
-	checkmoney YOUR_MONEY, 5000
-	ifequal HAVE_LESS, .CantAffordTM
-	setval 7
-	callasm GiveMartTM
-	iffalse .BagFullTM
-	takemoney YOUR_MONEY, 5000
-	writetext CianwoodPharmacyReceivedTMText
-	playsound SFX_TRANSACTION
-	waitsfx
-	promptbutton
-	sjump .SkipTM
-.CantAffordTM:
-	writetext CianwoodPharmacyCantAffordTMText
-	promptbutton
-	sjump .SkipTM
-.BagFullTM:
-	writetext CianwoodPharmacyBagFullTMText
-	promptbutton
-.SkipTM:
 	callasm BuildCianwoodMart
-	pokemart MARTTYPE_PHARMACY, wStringBuffer5
+	pokemart MARTTYPE_PHARMACY, wTMShopMart
 	closetext
 	end
 
@@ -96,34 +71,11 @@ PharmacistDescribeSecretpotionText:
 	line "an emergency."
 	done
 
-CianwoodPharmacyTMOfferText:
-	text "I have a special"
-	line "deal today!"
-	para "@"
-	text_ram wStringBuffer3
-	text ""
-	line "just ¥5000!"
-	done
-
-CianwoodPharmacyReceivedTMText:
-	text "<PLAYER> received"
-	line "@"
-	text_ram wStringBuffer3
-	text "!"
-	done
-
-CianwoodPharmacyCantAffordTMText:
-	text "Sorry, you can't"
-	line "afford that."
-	done
-
-CianwoodPharmacyBagFullTMText:
-	text "You can't carry"
-	line "any more items."
-	done
-
 BuildCianwoodMart::
-; Copies fixed pharmacy items + 1 random evo stone into wStringBuffer5.
+; Builds the pharmacy's stock in wTMShopMart: the save's shop TM for this slot
+; first, until the save has bought it (wTMShopSlot tells the shop engine to
+; sell it once, for its sale price), then the fixed pharmacy items and 1
+; random evo stone.
 ; The evo stone is offset +3 from Goldenrod 3F's stone so they never overlap.
 	ld a, [wGoldenrod3FItemSeed]
 	bit 7, a
@@ -136,9 +88,27 @@ BuildCianwoodMart::
 	or %10000000
 	ld [wGoldenrod3FItemSeed], a
 .buildMart:
-	ld hl, wStringBuffer5
-	ld [hl], 7
-	inc hl
+	ld a, MARTTM_CIANWOOD
+	ld [wScriptVar], a
+	farcall GetMartTM ; wScriptVar = the TM
+	ld hl, wTMShopSlot
+	assert wTMShopSlot + 1 == wTMShopMart
+	ld a, [wMartTMChoices + MARTTM_CIANWOOD]
+	bit MART_TM_BOUGHT_F, a
+	jr nz, .soldTM
+	ld a, MARTTM_CIANWOOD
+	ld [hli], a ; wTMShopSlot
+	ld a, 8
+	ld [hli], a ; # items
+	ld a, [wScriptVar]
+	ld [hli], a
+	jr .items
+.soldTM
+	xor a
+	ld [hli], a ; wTMShopSlot
+	ld a, 7
+	ld [hli], a ; # items
+.items
 	ld [hl], BERRY_JUICE
 	inc hl
 	ld [hl], ETHER

@@ -475,8 +475,7 @@ DisplayHOFMon:
 	ld [hl], "<DOT>"
 	hlcoord 3, 13
 	ld de, wTextDecimalByte
-	lb bc, PRINTNUM_LEADINGZEROS | 1, 3
-	call PrintNum
+	call PrintDexNumber
 	call GetBasePokemonName
 	hlcoord 7, 13
 	call PlaceString

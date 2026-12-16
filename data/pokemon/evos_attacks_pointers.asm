@@ -253,4 +253,8 @@ EvosAttacksPointers::
 	dw LugiaEvosAttacks
 	dw HoOhEvosAttacks
 	dw CelebiEvosAttacks
+	dw MunchlaxEvosAttacks
+	dw EggEvosAttacks
+	assert_table_length EGG
+	dw BonslyEvosAttacks
 	assert_table_length NUM_POKEMON

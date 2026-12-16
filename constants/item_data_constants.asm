@@ -52,6 +52,18 @@ MAX_KEY_ITEMS EQU 25
 ; MAX_PC_ITEMS  EQU 50
 MAX_PC_ITEMS  EQU 49
 
+; What each type-boosting held item costs (data/items/attributes.asm). Metal
+; Coat and Dragon Scale also boost a type, but are priced as evolution items.
+TYPE_BOOST_ITEM_PRICE EQU 5000
+
+; The TM/HM pocket (wTMsHMs) is a fixed 91 bytes of saved data: one count for
+; each TM, then one byte of flags for the HMs. MAX_TMS is how many TMs it has
+; room for, not how many exist (NUM_TMS).
+MAX_TMS EQU 90
+	assert NUM_TMS <= MAX_TMS, "wTMs has no count byte left for another TM"
+	assert NUM_HMS <= 8, "wHMs is one byte of flags"
+	assert HM01 + NUM_HMS - 1 < ITEM_FROM_MEM, "no item id left for another TM"
+
 MAX_ITEM_STACK EQU 99
 
 ; mail

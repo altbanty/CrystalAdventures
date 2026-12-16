@@ -33,7 +33,14 @@ VioletPokecenter1F_ElmsAideScript:
 	ifequal 4, .GiveSmoochum
 	ifequal 5, .GiveElekid
 	ifequal 6, .GiveMagby
-	; ifequal 7 falls through to Tyrogue
+	ifequal 7, .GiveTyrogue
+	ifequal 8, .GiveMunchlax
+	; 9 falls through to Bonsly
+	giveegg BONSLY, AIDE_EGG_LEVEL
+	sjump .EggGiven
+.GiveMunchlax:
+	giveegg MUNCHLAX, AIDE_EGG_LEVEL
+	sjump .EggGiven
 .GiveTyrogue:
 	giveegg TYROGUE, AIDE_EGG_LEVEL
 	sjump .EggGiven

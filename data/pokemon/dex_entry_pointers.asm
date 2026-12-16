@@ -252,4 +252,8 @@ PokedexDataPointerTable:
 	dba LugiaPokedexEntry
 	dba HoOhPokedexEntry
 	dba CelebiPokedexEntry
+	dba MunchlaxPokedexEntry
+	dba BonslyPokedexEntry ; EGG has no entry and is never listed; this only fills its row
+	assert_table_length EGG
+	dba BonslyPokedexEntry
 	assert_table_length NUM_POKEMON

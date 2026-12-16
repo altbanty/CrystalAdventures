@@ -251,4 +251,8 @@ FramesPointers:
 	dw LugiaFrames
 	dw HoOhFrames
 	dw CelebiFrames
+	dw MunchlaxFrames
+	dw EggFrames ; EGG (PokeAnim_IsEgg handles it before this table is read)
+	assert_table_length EGG
+	dw BonslyFrames
 	assert_table_length NUM_POKEMON

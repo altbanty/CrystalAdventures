@@ -1,4 +1,4 @@
-NUM_ODD_EGGS EQU 24
+NUM_ODD_EGGS EQU 28
 
 prob: MACRO
 prob_total += \1
@@ -9,45 +9,52 @@ OddEggProbabilities:
 ; entries correspond to OddEggs (below)
 	table_width 2, OddEggProbabilities
 prob_total = 0
-; Near-uniform species odds (8-10% each); total shiny rate stays at 25%.
+; Near-uniform species odds: each baby is 7% (2% of it shiny); the five others
+; share the remaining 37%. The total shiny rate stays at 25%.
 ; Each species: first entry = normal slot, second = shiny slot. _GiveOddEgg
 ; rerolls random DVs to match the slot and sets level ODD_EGG_LEVEL, so the
 ; DVs, Exp, level and stats below are placeholders.
 ; Pichu
-	prob 7
-	prob 3
+	prob 5
+	prob 2
 ; Cleffa
-	prob 6
+	prob 5
 	prob 2
 ; Igglybuff
-	prob 6
+	prob 5
 	prob 2
 ; Smoochum
-	prob 6
+	prob 5
 	prob 2
 ; Magby
-	prob 6
+	prob 5
 	prob 2
 ; Elekid
-	prob 6
+	prob 5
 	prob 2
 ; Tyrogue
-	prob 7
+	prob 5
 	prob 2
 ; Ditto
-	prob 7
+	prob 6
 	prob 2
 ; Phanpy
 	prob 6
 	prob 2
 ; Teddiursa
 	prob 6
-	prob 2
+	prob 1
 ; Chinchou
 	prob 6
-	prob 2
+	prob 1
 ; Snubbull
 	prob 6
+	prob 1
+; Munchlax
+	prob 5
+	prob 2
+; Bonsly
+	prob 5
 	prob 2
 	assert_table_length NUM_ODD_EGGS
 	assert prob_total == 100, "OddEggProbabilities do not sum to 100%!"
@@ -666,6 +673,110 @@ OddEggs:
 	bigdw 0
 	dn 10, 10, 10, 10 ; DVs
 	db 35, 20, 10, 0 ; PP
+	db 6 ; Step cycles to hatch
+	db 0, 0, 0 ; Pokerus, Caught data
+	db 5 ; Level
+	db 0, 0 ; Status
+	bigdw 0 ; HP
+	bigdw 21 ; Max HP
+	bigdw 14 ; Atk
+	bigdw 11 ; Def
+	bigdw 9 ; Spd
+	bigdw 10 ; SAtk
+	bigdw 10 ; SDef
+	db "EGG@@@@@@@@"
+
+	db MUNCHLAX
+	db NO_ITEM
+	db TACKLE, METRONOME, DIZZY_PUNCH, 0
+	dw 04352 ; OT ID
+	dt 100 ; Exp (Fast growth: level 5)
+	; Stat exp
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	dn 15, 15, 15, 15 ; DVs
+	db 35, 10, 20, 0 ; PP
+	db 4 ; Step cycles to hatch
+	db 0, 0, 0 ; Pokerus, Caught data
+	db 5 ; Level
+	db 0, 0 ; Status
+	bigdw 0 ; HP
+	bigdw 22 ; Max HP
+	bigdw 14 ; Atk
+	bigdw 11 ; Def
+	bigdw 9 ; Spd
+	bigdw 10 ; SAtk
+	bigdw 10 ; SDef
+	db "EGG@@@@@@@@"
+
+	db MUNCHLAX
+	db NO_ITEM
+	db TACKLE, METRONOME, DIZZY_PUNCH, 0
+	dw 08704 ; OT ID
+	dt 100 ; Exp (Fast growth: level 5)
+	; Stat exp
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	dn 10, 10, 10, 10 ; DVs
+	db 35, 10, 20, 0 ; PP
+	db 6 ; Step cycles to hatch
+	db 0, 0, 0 ; Pokerus, Caught data
+	db 5 ; Level
+	db 0, 0 ; Status
+	bigdw 0 ; HP
+	bigdw 21 ; Max HP
+	bigdw 14 ; Atk
+	bigdw 11 ; Def
+	bigdw 9 ; Spd
+	bigdw 10 ; SAtk
+	bigdw 10 ; SDef
+	db "EGG@@@@@@@@"
+
+	db BONSLY
+	db NO_ITEM
+	db FAKE_TEARS, FLAIL, DIZZY_PUNCH, 0
+	dw 04352 ; OT ID
+	dt 100 ; Exp (Fast growth: level 5)
+	; Stat exp
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	dn 15, 15, 15, 15 ; DVs
+	db 20, 15, 20, 0 ; PP
+	db 4 ; Step cycles to hatch
+	db 0, 0, 0 ; Pokerus, Caught data
+	db 5 ; Level
+	db 0, 0 ; Status
+	bigdw 0 ; HP
+	bigdw 22 ; Max HP
+	bigdw 14 ; Atk
+	bigdw 11 ; Def
+	bigdw 9 ; Spd
+	bigdw 10 ; SAtk
+	bigdw 10 ; SDef
+	db "EGG@@@@@@@@"
+
+	db BONSLY
+	db NO_ITEM
+	db FAKE_TEARS, FLAIL, DIZZY_PUNCH, 0
+	dw 08704 ; OT ID
+	dt 100 ; Exp (Fast growth: level 5)
+	; Stat exp
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	bigdw 0
+	dn 10, 10, 10, 10 ; DVs
+	db 20, 15, 20, 0 ; PP
 	db 6 ; Step cycles to hatch
 	db 0, 0, 0 ; Pokerus, Caught data
 	db 5 ; Level

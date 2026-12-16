@@ -1352,6 +1352,12 @@ CheckForBabyPokemon:
 	setval TYROGUE
 	special FindPartyMonThatSpeciesYourTrainerID
 	iftrue .found
+	setval MUNCHLAX
+	special FindPartyMonThatSpeciesYourTrainerID
+	iftrue .found
+	setval BONSLY
+	special FindPartyMonThatSpeciesYourTrainerID
+	iftrue .found
 	; Also check for their evolutions
 	setval TOGETIC
 	special FindPartyMonThatSpeciesYourTrainerID
@@ -1390,6 +1396,12 @@ CheckForBabyPokemon:
 	special FindPartyMonThatSpeciesYourTrainerID
 	iftrue .found
 	setval HITMONTOP
+	special FindPartyMonThatSpeciesYourTrainerID
+	iftrue .found
+	setval SNORLAX
+	special FindPartyMonThatSpeciesYourTrainerID
+	iftrue .found
+	setval SUDOWOODO
 	special FindPartyMonThatSpeciesYourTrainerID
 .found
 	end

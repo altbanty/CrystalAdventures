@@ -1,7 +1,7 @@
 ; used in data/pokemon/base_stats/*.asm
 tmhm: MACRO
 ; initialize bytes to 0
-for n, (NUM_TM_HM_TUTOR + 7) / 8
+for n, BASE_TMHM_SIZE
 _tm{d:n} = 0
 endr
 ; set bits of bytes
@@ -16,7 +16,7 @@ _tm{d:n} |= 1 << i
 	shift
 endr
 ; output bytes
-for n, (NUM_TM_HM_TUTOR + 7) / 8
+for n, BASE_TMHM_SIZE
 	db _tm{d:n}
 endr
 ENDM
@@ -274,4 +274,8 @@ INCLUDE "data/pokemon/base_stats/tyranitar.asm"
 INCLUDE "data/pokemon/base_stats/lugia.asm"
 INCLUDE "data/pokemon/base_stats/ho_oh.asm"
 INCLUDE "data/pokemon/base_stats/celebi.asm"
+INCLUDE "data/pokemon/base_stats/munchlax.asm"
+	ds BASE_DATA_SIZE, 0 ; EGG is not a species; this keeps the rows in step with the ids
+	assert_table_length EGG
+INCLUDE "data/pokemon/base_stats/bonsly.asm"
 	assert_table_length NUM_POKEMON

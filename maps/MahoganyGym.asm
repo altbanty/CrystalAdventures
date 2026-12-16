@@ -115,6 +115,8 @@ MahoganyGymPryceScript:
 	waitbutton
 	checkflag ENGINE_ADVENTURE_MODE
 	iffalse .SkipLevelCapText
+	callasm LadderCapIsCurrent
+	iffalse .SkipLevelCapText ; the cap was already higher
 	farwritetext LevelCapRaisedText
 	waitbutton
 .SkipLevelCapText:
@@ -329,14 +331,7 @@ Text_ReceivedGlacierBadge:
 	done
 
 PryceText_GlacierBadgeSpeech:
-	text "That BADGE lets"
-	line "your #MON use"
-
-	para "WHIRLPOOL to get"
-	line "across real"
-	cont "whirlpools."
-
-	para "And this… This is"
+	text "And this… This is"
 	line "a gift from me!"
 	done
 

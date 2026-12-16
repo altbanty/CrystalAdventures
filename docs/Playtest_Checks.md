@@ -194,8 +194,42 @@ levels per event already done.
 - [ ] The first two statues tripped should each call one guard. Every later
       statue should stay quiet.
 
-### Surf and Strength without badges (`engine/events/overworld.asm`)
+### No field move needs a badge (`engine/events/overworld.asm`)
+Cut, Flash, Surf, Fly, Strength, Whirlpool and Waterfall all work as soon as
+a party Pokemon knows the move. The "A new BADGE is required" message is
+gone, and so are the lines that promised a badge unlock (Falkner, Bugsy and
+Pryce after their badges, the charcoal maker, Sage Li, Lance in the hideout).
+
 - [ ] With no Fog or Plain Badge, surf across water and push a boulder.
+- [ ] Without the Hive Badge, cut the Ilex Forest tree, both by pressing A at
+      it and from the party menu, and go on to Goldenrod.
+- [ ] Without the Zephyr Badge, use Flash in Dark Cave.
+- [ ] Without the Glacier Badge, cross a whirlpool with HM06 from Lance.
+- [ ] Without the Rising Badge, climb Tohjo Falls with HM07 from the Ice
+      Path. The Victory Road gate still asks for all eight badges.
+- [ ] Start a new game and answer YES to Oak. After the healing line he
+      should say that HM moves like CUT and SURF need no BADGES.
+
+### A cap event never lowers the level cap (`RaiseLevelCap`, `engine/battle/trainer_scaling.asm`)
+Every cap event goes through one routine that only raises the cap: the eight
+Johto gyms, the Mahogany hideout, Clair, the Elite Four, the Kanto gyms and
+Red (`raiselevelcap N` in scripts, `SetLadderLevelCap` for gyms 5-7 and the
+hideout). Done out of order, an event leaves a higher cap alone and skips its
+"level cap has been raised" line. Only starting a new game writes the cap
+directly (5, then 10 or 100 on leaving home).
+
+- [ ] In Adventure Mode beat Whitney before Bugsy (cut the Ilex tree without
+      the Hive Badge). The cap should be 25 after Whitney and still 25 after
+      Bugsy, with no cap message from Bugsy.
+- [ ] Clear the hideout, go through the Ice Path and take Clair's badge (cap
+      50) before Olivine or Cianwood. Beating Jasmine or Chuck afterwards
+      should leave the cap at 50 with no cap message.
+- [ ] Beat Chuck before Morty. Morty should leave the cap at 32 and not say
+      it was raised.
+- [ ] Lose to the Elite Four after beating Bruno (cap 55), then beat Will
+      again: the cap stays 55.
+- [ ] On a save from before v0.4 whose cap is above the new ladder (38, say),
+      the next cap event no longer pulls it down.
 
 ### Gym rewards (`engine/events/gym_tms.asm`, `GymTMPools`, `KantoGymRewardPools`)
 Every gym gives one of four rewards, fixed per save: three TMs or the held
@@ -250,3 +284,197 @@ animations are switched off everywhere so both versions behave the same.
 - [ ] Hatch an egg, trade with an NPC and enter the Hall of Fame: the sprite
       shows, the cry plays and nothing hangs.
 - [ ] Unown and Eggs look as before.
+
+### Munchlax, species 252 (`data/pokemon/base_stats/munchlax.asm`)
+Munchlax is a new species in the slot after Celebi. It evolves into Snorlax at
+Lv 38, and a Snorlax egg now hatches into Munchlax. It has one front
+sprite, so the Gold/Silver rule does not change how it looks.
+
+- [ ] Breed a Snorlax: the egg should hatch into Munchlax, which can know
+      Lick as an egg move.
+- [ ] Check Munchlax in the party menu (icon), on the stats screen and in
+      battle from both sides, and listen to its cry.
+- [ ] Level it to 38: it should evolve into Snorlax then, and not before,
+      however happy it is.
+- [ ] Open the Pokedex: Munchlax is No. 252, sits just before Snorlax in the
+      New order and after Muk in A to Z, and its entry and footprint show.
+- [ ] Elm's aide in Violet City can now hand over a Munchlax egg (one save in
+      ten). It hatches at Lv 10 with Tackle, Metronome and Amnesia, and Elm
+      accepts Munchlax or Snorlax when you show him the hatched Pokemon.
+- [ ] The Odd Egg can hatch Munchlax (7%) at Lv 15 with Tackle, Metronome and
+      Dizzy Punch.
+
+### Fake Tears, move 252 (`data/moves/moves.asm`)
+Fake Tears is a new move: Dark, 100% accurate, 20 PP, sharply lowers the
+foe's Special Defense. It uses an effect the engine already had but no move
+used. Bonsly knows it from Lv 1, Teddiursa learns it at Lv 12, and Ursaring
+has it in its Lv 1 list. Its animation reuses Water Gun's drops. Move ids 253
+and 254 are still unused. TM85 teaches it (see the next section).
+
+- [ ] Use Fake Tears in battle: drops arc from the user to the foe, then
+      "SPCL.DEF sharply fell!". A special move should then hit harder.
+- [ ] Use it twice more: the third use should still lower the stat, and at the
+      lowest stage it should fail with the usual message.
+- [ ] Use it on a foe behind Mist or a Substitute: it should fail as Screech
+      and Charm do.
+- [ ] Level a Teddiursa from 11 to 12: it should offer Fake Tears.
+- [ ] Look at the move on the stats screen: the description reads "Sharply
+      lowers the foe's SPCL.DEF."
+- [ ] Metronome can now call Fake Tears.
+- [ ] Trainer Teddiursa between Lv 12 and Lv 29 that use level-up moves now
+      know it (four of them).
+
+### TM85 Fake Tears and room for TM86-TM90 (`engine/items/tmhm.asm`)
+TM85 teaches Fake Tears to 35 species. The TM/HM pocket is still 91 bytes of
+saved data, but it now holds a count for each of 90 TMs followed by one byte
+of HM flags; before, the last seven bytes were a count for each HM. A save
+from an older build is repacked the first time it is loaded
+(`UpgradeTMHMPocket` in `engine/menus/save.asm`, marked by
+`EVENT_TMHM_POCKET_HAS_HM_FLAGS`). TM86 to TM90 have a slot but no item yet.
+The HMs moved up one item id (HM01 is now 244). Each species' TM list grew
+from 12 to 16 bytes by using four bytes that were never read.
+
+Where TM85 comes from:
+- the Tier 3 (cheapest) shop pool, now 35 TMs: the one-time TM at the top
+  of the lists at Cherrygrove, Violet, Azalea and Ecruteak Marts (2,500) and
+  the first three items at the Goldenrod 5F counter (1,000 each, no limit),
+  each a 1-in-35 roll per save. It was added at the end, so a save that already rolled keeps the TMs
+  it had;
+- the grandmother's two TMs at Mahogany Mart (see below);
+- the National Park ball that could hold TM Dig (one of five; it replaced the
+  Super Potion);
+- the Rocket Hideout B3F ball that held an Ice Heal: now one of TM85,
+  BlackGlasses, Poison Barb, Smoke Ball or Ice Heal.
+
+- [ ] Continue a save from 0.4 that owns several TMs and HMs: every TM count
+      is as before, every HM is still listed after the TMs, and Cut, Surf and
+      the others still work in the field. Save, reset and check again.
+- [ ] Do not load a save made on this build in an older build: it would read
+      the HM flags as a TM count.
+- [ ] Open the TM/HM pocket: TM85 FAKE TEARS sits after TM84, then the HMs as
+      H1 to H7, then CANCEL. An empty pocket shows only CANCEL.
+- [ ] Teach TM85: Pikachu shows ABLE and Bulbasaur NOT ABLE; the TM is used
+      up. Teach an HM: it stays in the pocket.
+- [ ] Sell a TM85 at a mart and deposit one in the PC, then withdraw it.
+- [ ] Pick up the Rocket Hideout B3F ball (north-east room) and the National
+      Park ball on fresh saves: each gives one item from its list.
+- [ ] Receive each HM from its usual person on a new game and see it appear
+      in the pocket once.
+
+### TM prices follow the shop tier (`data/items/attributes.asm`)
+The Goldenrod 5F counter charges each TM's own item price, and 37 TMs had a
+price that did not match the tier they are sold in. Every tiered TM now costs
+its tier's price (Tier 3 1,000, Tier 2 2,000, Tier 1 3,000), and the build
+stops with the TM's name if a price and a tier ever disagree
+(`mart_tier_tms` in `engine/events/overworld.asm`). The same prices apply at
+the shops with a fixed TM list (Goldenrod 5F's punches, Mahogany after the
+hideout, Blackthorn, Celadon) and halve when a TM is sold. 28 TMs got cheaper
+and 9 dearer. A tier can now hold 64 TMs, not 32.
+
+- [ ] At the Goldenrod 5F counter the six TMs cost 1,000, 1,000, 1,000,
+      2,000, 2,000 and 3,000 from top to bottom, on an old save and a new one.
+- [ ] An old save is sold the same TM at each mart as it was offered before.
+- [ ] Water Gun and Egg Bomb moved from Tier 2 to Tier 3 (1,000); Bubblebeam
+      stays in Tier 2. New saves roll 35 Tier 3 and 28 Tier 2 TMs. A save
+      that already rolled Water Gun or Egg Bomb in a Tier 2 slot keeps it,
+      now at 1,000.
+
+### Shop TMs are list items, sold once (`BuildMartWithTM`)
+The clerks at Cherrygrove, Violet, Azalea, Ecruteak, Olivine, Cianwood and
+Blackthorn used to open with "I have a special deal today!" and a yes/no
+question for one TM picked per save. That dialogue is gone. The same TM is
+now the first item of the shop's list (`BuildMartWithTM` in
+`engine/items/mart.asm`; Cianwood in its own builder). The terms of the old
+offer are kept: it costs 2,500 (Cherrygrove, Violet, Azalea, Ecruteak), 5,000
+(Olivine, Cianwood) or 10,000 (Blackthorn) (`MART_TIER*_SALE_PRICE`), not the
+TM's own price, and it is sold once per save. Choosing it skips the "how
+many" box and goes straight to the yes/no confirmation. Once bought it leaves
+the list at once and never comes back (bit 7 of the slot's byte in
+`wMartTMChoices`, the same mark the old offer set, so a TM bought under the
+old offer stays sold). The built list lives in `wTMShopMart` with its slot in
+`wTMShopSlot` (both inside `wStringBuffer5`); the shop engine knows these
+shops by that pointer, so the Goldenrod counter and the Mahogany grandmother,
+which sell their TMs at 1,000 / 2,000 / 3,000 with no limit, are unaffected.
+If Blackthorn rolls a TM its list sells anyway (Sludge Bomb, 3,000), that
+save has no one-time TM there.
+
+- [ ] Talk to each of the seven clerks: straight to the usual welcome, no
+      yes/no question. BUY: the first row is a TM with its move name at
+      2,500, 5,000 or 10,000.
+- [ ] Choose it: no quantity box, "1 TMxx(S) will be ¥2500." and YES/NO.
+      NO, too little money, or 99 of that TM already: nothing changes.
+- [ ] Buy it: the list redraws without it; the next row's price is right.
+      Leave and come back: it is not sold again.
+- [ ] Buy other items with the TM still on the shelf: normal quantity box
+      and price; the TM stays.
+- [ ] Cherrygrove before and after the Mystery Egg errand: same TM on top;
+      Poke Balls appear below it afterwards.
+- [ ] Buy and sell a few things, then choose BUY again: the list is intact.
+
+### Mahogany Mart after the hideout (`maps/MahoganyMart1F.asm`)
+The grandmother used to sell twelve fixed items. She now sells five fixed
+items (RageCandyBar, Metal Coat, Up-Grade, Brick Piece, TM Detect), then four
+picks that differ per save but never change on one save
+(`BuildMahoganyMart`, rolled from the trainer ID like the gift rolls, so
+nothing is saved): a Tier 3 TM, a different TM from Tier 2 or Tier 3, and two
+different items from a pool of 27: the six evolution stones, King's Rock,
+Dragon Scale, Leftovers, Scope Lens, Focus Band, Quick Claw and the fifteen
+type boosters. TM Detect stays because it is in no shop tier
+and this is its one sure source. TMs Dig, Rollout, Swift, Nightmare, Defense
+Curl, Frustration and Roar are no longer always sold here.
+
+- [ ] Clear the hideout and talk to the grandmother: thanks the first time,
+      then a nine-item list; TMs at 1,000 or 2,000, stones at 8,000, held
+      items at 5,000 to 9,800.
+- [ ] Leave, save, reset and come back: the same nine items.
+- [ ] Start a second save: the last four items should usually differ.
+- [ ] Before the hideout is cleared the Rocket clerk sells nothing: he only
+      says "Scram, kid! This shop belongs to TEAM ROCKET now." His old stock
+      (TM Frustration, TM Roar, TinyMushroom, SlowpokeTail, Poke Ball,
+      Potion) and his one-off 5,000 TM are gone. After Lance breaks in he
+      still says "Arrgh... You found the secret stairway..."
+- [ ] SlowpokeTail was only sold by him, so it can no longer be obtained. It
+      has no use (the hideout password is only the word). TinyMushroom is
+      still in item balls and on wild Paras.
+
+### Type boosters all cost 5,000 (`TYPE_BOOST_ITEM_PRICE`)
+Sharp Beak, Poison Barb, SilverPowder, BlackGlasses, Pink Bow, Spell Tag and
+Hard Stone were still 100; they now cost 5,000 like the other eight, through
+one shared constant. They sell for 2,500, up from 50. Metal Coat and Dragon
+Scale stay at 9,000 as evolution items.
+
+- [ ] Sell one of the seven at any mart: 2,500.
+- [ ] Wild Fearow, Dodrio, Beedrill, Butterfree and Misdreavus still hold
+      theirs only in the rare (2%) slot.
+
+### Bonsly, species 254 (`data/pokemon/base_stats/bonsly.asm`)
+Bonsly is a new species. Its id is 254 because the Egg keeps id 253 (moving
+the Egg would break existing saves), but it is No. 253 everywhere a number is
+shown. It evolves into Sudowoodo at Lv 17, and a Sudowoodo egg now hatches
+into Bonsly. It has one front sprite. Art credits: `docs/Sprite_Credits.md`.
+
+- [ ] Breed a Sudowoodo: the egg should hatch into Bonsly, which can know
+      Selfdestruct as an egg move.
+- [ ] Check Bonsly in the party menu (icon), on the stats screen (No. 253) and
+      in battle from both sides, and listen to its cry. A shiny one has a
+      yellow-green body and red leaves.
+- [ ] Level it to 17: it should learn Mimic and evolve into Sudowoodo.
+- [ ] Open the Pokedex: Bonsly is No. 253, sits just before Sudowoodo in the
+      New order and after Blissey in A to Z; the numbered list ends at 253
+      with no gap and no Egg; its entry and footprint show.
+- [ ] Hatch any egg and look at an egg in the party and on its stats screen:
+      eggs should look and behave exactly as before.
+- [ ] Elm's aide can hand over a Bonsly egg (one save in ten). It hatches at
+      Lv 10 with Fake Tears, Flail and Low Kick, and Elm accepts Bonsly or
+      Sudowoodo.
+- [ ] The Odd Egg can hatch Bonsly (7%) at Lv 15 with Fake Tears, Flail and
+      Dizzy Punch.
+- [ ] Hall of Fame, the trade screen and a printed party page also show the
+      number; none of these was run with Bonsly.
+- [ ] The game designer in Celadon Mansion gives the diploma at 251 caught
+      (everything but Mew and Celebi), which now includes Munchlax and Bonsly.
+- [ ] Link cable: trade or battle with Bonsly in the party, in any slot. Its
+      id is the byte the link code treats as "no data", so the party list is
+      sent with a stand-in and rebuilt on the other side. This was tested by
+      simulating the transfer, never over a real link, and both players need
+      this build.
