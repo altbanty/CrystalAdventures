@@ -540,12 +540,12 @@ wEnemyScreens::
 wPlayerSafeguardCount:: db
 wPlayerLightScreenCount:: db
 wPlayerReflectCount:: db
-	ds 1
+wPlayerTailwindCount:: db ; turns left; the side's Speed counts double while nonzero
 
 wEnemySafeguardCount:: db
 wEnemyLightScreenCount:: db
 wEnemyReflectCount:: db
-	ds 1
+wEnemyTailwindCount:: db
 
 	ds 1
 
@@ -3263,7 +3263,7 @@ wKantoGymTeamChoices3:: ds 1 ; bits 1-0 Viridian
 wGameCornerLineups::    ds 1 ; bit 7 = init, bits 5-4/3-2/1-0 = Goldenrod 500/800/1500-coin prize
 wRedTeamChoice::        ds 1 ; bit 7 = init, bits 2-0 Red's team variant (0-4)
 wGameCornerLineups2::   ds 1 ; bits 1-0 Celadon lineup
-	ds 1
+wLeaguePrizePaid::      ds 1 ; bits 0-3 = Will, Koga, Bruno, Karen have paid their prize money; bits 4-7 = their rematch teams
 wBuenasPassword:: db
 wBlueCardBalance:: db
 wDailyRematchFlags:: ds 4

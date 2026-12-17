@@ -253,14 +253,13 @@ MoveDescriptions::
 	dw WhirlpoolDescription
 	dw BeatUpDescription
 	dw FakeTearsDescription
+	dw TailwindDescription
 	assert_table_length NUM_ATTACKS
-	dw MoveFDDescription
 	dw MoveFEDescription
 	dw MoveFFDescription
 	dw Move00Description
 	assert_table_length $100
 
-MoveFDDescription:
 MoveFEDescription:
 MoveFFDescription:
 Move00Description:
@@ -1273,3 +1272,7 @@ BeatUpDescription:
 FakeTearsDescription:
 	db   "Sharply lowers the"
 	next "foe's SPCL.DEF.@"
+
+TailwindDescription:
+	db   "Doubles the team's"
+	next "SPEED for 4 turns.@"

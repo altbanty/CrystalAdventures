@@ -327,7 +327,7 @@ Route27TMSolarbeam:
 	randomized_item_5 TM_SOLARBEAM, TM_THUNDER, TM_BLIZZARD, TM_FIRE_BLAST, TM_EARTHQUAKE
 
 Route27RareCandy:
-	randomized_item_5 RARE_CANDY, PP_UP, FULL_RESTORE, MAX_ELIXER, STAR_PIECE
+	randomized_item_5 RARE_CANDY, PP_UP, FULL_RESTORE, MAX_ELIXER, TM_TAILWIND
 
 Route27FisherStepLeftTwiceMovement:
 	step LEFT

@@ -113,6 +113,30 @@ BattleText_TargetWasHitByFutureSight:
 	cont "SIGHT!"
 	prompt
 
+PlayerTailwindBlewText:
+	text "A tailwind blew"
+	line "from behind your"
+	cont "team!"
+	prompt
+
+EnemyTailwindBlewText:
+	text "A tailwind blew"
+	line "from behind the"
+	cont "foe's team!"
+	prompt
+
+PlayerTailwindPeteredOutText:
+	text "Your team's"
+	line "tailwind petered"
+	cont "out!"
+	prompt
+
+EnemyTailwindPeteredOutText:
+	text "The foe's"
+	line "tailwind petered"
+	cont "out!"
+	prompt
+
 BattleText_SafeguardFaded:
 	text "<USER>'s"
 	line "SAFEGUARD faded!"

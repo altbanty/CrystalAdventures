@@ -252,4 +252,5 @@ MoveNames::
 	li "WHIRLPOOL"
 	li "BEAT UP"
 	li "FAKE TEARS"
+	li "TAILWIND"
 	assert_list_length NUM_ATTACKS

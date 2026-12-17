@@ -2075,3 +2075,10 @@ DefenseCurl:
 	statupmessage
 	statupfailtext
 	endmove
+
+Tailwind:
+	checkobedience
+	usedmovetext
+	doturn
+	tailwind
+	endmove

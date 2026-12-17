@@ -200,6 +200,7 @@ ButterfreeEvosAttacks:
 	db 18, SUPERSONIC
 	db 23, WHIRLWIND
 	db 28, GUST
+	db 30, TAILWIND
 	db 34, PSYBEAM
 	db 40, SAFEGUARD
 	db 0 ; no more level-up moves
@@ -242,6 +243,7 @@ PidgeyEvosAttacks:
 	db 19, WHIRLWIND
 	db 25, WING_ATTACK
 	db 30, MUD_SLAP
+	db 41, TAILWIND
 	db 42, AGILITY
 	db 47, SKY_ATTACK
 	db 55, MIRROR_MOVE
@@ -258,6 +260,7 @@ PidgeottoEvosAttacks:
 	db 25, WING_ATTACK
 	db 30, MUD_SLAP
 	db 42, AGILITY
+	db 47, TAILWIND
 	db 47, SKY_ATTACK
 	db 55, MIRROR_MOVE
 	db 0 ; no more level-up moves
@@ -274,6 +277,7 @@ PidgeotEvosAttacks:
 	db 36, EXTREMESPEED
 	db 42, AGILITY
 	db 47, SKY_ATTACK
+	db 50, TAILWIND
 	db 55, MIRROR_MOVE
 	db 0 ; no more level-up moves
 
@@ -2156,6 +2160,7 @@ ArticunoEvosAttacks:
 	db 49, ICE_BEAM
 	db 55, DRILL_PECK
 	db 61, REFLECT
+	db 64, TAILWIND
 	db 73, BLIZZARD
 	db 76, SKY_ATTACK
 	db 0 ; no more level-up moves
@@ -2547,6 +2552,7 @@ AriadosEvosAttacks:
 
 CrobatEvosAttacks:
 	db 0 ; no more evolutions
+	db 1, TAILWIND
 	db 1, SCREECH
 	db 1, LEECH_LIFE
 	db 1, SUPERSONIC
@@ -2674,6 +2680,7 @@ XatuEvosAttacks:
 	db 1, NIGHT_SHADE
 	db 20, TELEPORT
 	db 25, PSYBEAM
+	db 27, TAILWIND
 	db 30, RECOVER
 	db 35, PSYCHIC_M
 	db 40, WING_ATTACK
@@ -2980,6 +2987,7 @@ MurkrowEvosAttacks:
 	db 31, FAINT_ATTACK
 	db 36, DRILL_PECK
 	db 41, MEAN_LOOK
+	db 50, TAILWIND
 	db 0 ; no more level-up moves
 
 SlowkingEvosAttacks:
@@ -3381,6 +3389,7 @@ MantineEvosAttacks:
 	db 25, WING_ATTACK
 	db 30, TAKE_DOWN
 	db 40, AGILITY
+	db 43, TAILWIND
 	db 45, MIRROR_COAT
 	db 49, HYDRO_PUMP
 	db 0 ; no more level-up moves
@@ -3648,6 +3657,7 @@ SuicuneEvosAttacks:
 	db 31, ICE_BEAM
 	db 41, REFLECT
 	db 51, LIGHT_SCREEN
+	db 57, TAILWIND
 	db 61, HYDRO_PUMP
 	db 71, MIRROR_COAT
 	db 0 ; no more level-up moves

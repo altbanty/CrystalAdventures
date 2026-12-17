@@ -237,6 +237,10 @@ ALL_STATUS EQU (1 << PSN) | (1 << BRN) | (1 << FRZ) | (1 << PAR) | SLP
 	const SCREENS_LIGHT_SCREEN
 	const SCREENS_REFLECT
 
+; turns a tailwind lasts, counting the turn it is called up
+; (wPlayerTailwindCount, wEnemyTailwindCount)
+TAILWIND_TURNS EQU 4
+
 ; values in wBattleWeather
 	const_def
 	const WEATHER_NONE

@@ -290,6 +290,7 @@ HandleBetweenTurnEffects:
 	call HandleMysteryberry
 	call HandleDefrost
 	call HandleSafeguard
+	farcall HandleTailwind
 	call HandleScreens
 	call HandleStatBoostingHeldItems
 	call HandleHealingItems
@@ -549,10 +550,8 @@ DetermineMoveOrder:
 	jr .speed_check
 
 .speed_check
-	ld de, wBattleMonSpeed
-	ld hl, wEnemyMonSpeed
-	ld c, 2
-	call CompareBytes
+; z on a tie, nc if the player is at least as fast; a tailwind counts
+	farcall CompareBattleSpeeds
 	jr z, .speed_tie
 	jp nc, .player_first
 	jp .enemy_first
@@ -2473,6 +2472,14 @@ WinTrainerBattle:
 	ret
 
 .give_money
+; a League team that has paid before pays nothing, and says nothing
+	farcall LeaguePrizeOnce
+	ld hl, wBattleReward
+	ld a, [hli]
+	or [hl]
+	inc hl
+	or [hl]
+	ret z
 	ld a, [wAmuletCoin]
 	and a
 	call nz, .DoubleReward

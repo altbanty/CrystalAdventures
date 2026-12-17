@@ -430,6 +430,7 @@ AerodactylEggMoves:
 	db WHIRLWIND
 	db PURSUIT
 	db FORESIGHT
+	db TAILWIND
 	db -1 ; end
 
 MunchlaxEggMoves:
@@ -491,6 +492,7 @@ LedybaEggMoves:
 	db PSYBEAM
 	db BIDE
 	db LIGHT_SCREEN
+	db TAILWIND
 	db -1 ; end
 
 SpinarakEggMoves:
@@ -733,6 +735,7 @@ MantineEggMoves:
 	db HYDRO_PUMP
 	db HAZE
 	db SLAM
+	db TAILWIND
 	db -1 ; end
 
 SkarmoryEggMoves:

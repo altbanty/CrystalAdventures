@@ -244,6 +244,7 @@ ItemNames::
 	li "TM83"
 	li "TM84"
 	li "TM85"
+	li "TM86"
 	assert_list_length NUM_ITEMS + NUM_TMS
 	li "HM01"
 	li "HM02"

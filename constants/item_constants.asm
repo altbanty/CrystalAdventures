@@ -272,6 +272,7 @@ TM01 EQU const_value
 	add_tm EGG_BOMB     ; TM84
 	; later-generation TMs: the TM/HM pocket has room up to TM90 (MAX_TMS)
 	add_tm FAKE_TEARS   ; TM85
+	add_tm TAILWIND     ; TM86
 NUM_TMS EQU __tmhm_value__ - 1
 
 add_hm: MACRO

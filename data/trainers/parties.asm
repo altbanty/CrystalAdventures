@@ -1173,9 +1173,10 @@ YoungsterGroup:
 	db 60, RATICATE
 	db -1 ; end
 	; WARREN_V2
-	db "WARREN@", TRAINERTYPE_NORMAL
-	db 59, PIDGEOT
-	db 59, FEAROW
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "WARREN@", TRAINERTYPE_MOVES
+	db 59, PIDGEOT,    EXTREMESPEED, SKY_ATTACK, TAILWIND, MIRROR_MOVE
+	db 59, FEAROW,     PURSUIT, MIRROR_MOVE, DRILL_PECK, AGILITY
 	db -1 ; end
 
 SchoolboyGroup:
@@ -1271,11 +1272,12 @@ SchoolboyGroup:
 	db -1 ; end
 
 	; SCHOOLBOY (16)
-	db "ALAN@", TRAINERTYPE_NORMAL
-	db 30, XATU
-	db 35, TANGELA
-	db 33, QUAGSIRE
-	db 32, ARCANINE
+	; fixed moves: Tailwind in place of Teleport, so the rest of the set is as before
+	db "ALAN@", TRAINERTYPE_MOVES
+	db 30, XATU,       NIGHT_SHADE, PSYBEAM, TAILWIND, RECOVER
+	db 35, TANGELA,    VINE_WHIP, MEGA_DRAIN, BIND, STUN_SPORE
+	db 33, QUAGSIRE,   BUBBLEBEAM, MAGNITUDE, AMNESIA, EARTHQUAKE
+	db 32, ARCANINE,   FLAME_WHEEL, TAKE_DOWN, BITE, ROAR
 	db -1 ; end
 
 	; SCHOOLBOY (17)
@@ -1504,9 +1506,10 @@ BirdKeeperGroup:
 	db -1 ; end
 
 	; BIRD_KEEPER (8)
-	db "HANK@", TRAINERTYPE_NORMAL
-	db 59, MURKROW
-	db 59, PIDGEOT
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "HANK@", TRAINERTYPE_MOVES
+	db 59, MURKROW,    FAINT_ATTACK, DRILL_PECK, MEAN_LOOK, TAILWIND
+	db 59, PIDGEOT,    EXTREMESPEED, SKY_ATTACK, TAILWIND, MIRROR_MOVE
 	db -1 ; end
 
 	; BIRD_KEEPER (9)
@@ -1578,11 +1581,12 @@ BirdKeeperGroup:
 	db -1 ; end
 
 	; BIRD_KEEPER (19)
-	db "VANCE@", TRAINERTYPE_NORMAL
-	db 55, PIDGEOT
-	db 56, MURKROW
-	db 54, XATU
-	db 55, SKARMORY
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "VANCE@", TRAINERTYPE_MOVES
+	db 55, PIDGEOT,    EXTREMESPEED, SKY_ATTACK, TAILWIND, MIRROR_MOVE
+	db 56, MURKROW,    FAINT_ATTACK, DRILL_PECK, MEAN_LOOK, TAILWIND
+	db 54, XATU,       PSYCHIC_M, WING_ATTACK, FUTURE_SIGHT, CONFUSE_RAY
+	db 55, SKARMORY,   WING_ATTACK, STEEL_WING, FURY_ATTACK, DRILL_PECK
 	db -1 ; end
 
 
@@ -1690,9 +1694,10 @@ BirdKeeperGroup:
 	db 45, FEAROW
 	db -1 ; end
 	; BRET_V1
-	db "BRET@", TRAINERTYPE_NORMAL
-	db 58, PIDGEOT
-	db 58, DODRIO
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "BRET@", TRAINERTYPE_MOVES
+	db 58, PIDGEOT,    EXTREMESPEED, SKY_ATTACK, TAILWIND, MIRROR_MOVE
+	db 58, DODRIO,     TRI_ATTACK, DRILL_PECK, AGILITY, DOUBLE_EDGE
 	db -1 ; end
 	; BRET_V2
 	db "BRET@", TRAINERTYPE_NORMAL
@@ -1714,13 +1719,15 @@ BirdKeeperGroup:
 	db 59, FEAROW
 	db -1 ; end
 	; ROY_V2
-	db "ROY@", TRAINERTYPE_NORMAL
-	db 59, PIDGEOT
-	db 59, PIDGEOT
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "ROY@", TRAINERTYPE_MOVES
+	db 59, PIDGEOT,    EXTREMESPEED, SKY_ATTACK, TAILWIND, MIRROR_MOVE
+	db 59, PIDGEOT,    EXTREMESPEED, SKY_ATTACK, TAILWIND, MIRROR_MOVE
 	db -1 ; end
 	; BOB_V1
-	db "BOB@", TRAINERTYPE_NORMAL
-	db 61, PIDGEOT
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "BOB@", TRAINERTYPE_MOVES
+	db 61, PIDGEOT,    EXTREMESPEED, SKY_ATTACK, TAILWIND, MIRROR_MOVE
 	db -1 ; end
 	; BOB_V2
 	db "BOB@", TRAINERTYPE_NORMAL
@@ -1734,10 +1741,11 @@ BirdKeeperGroup:
 	db 60, DODRIO
 	db -1 ; end
 	; BORIS_V2
-	db "BORIS@", TRAINERTYPE_NORMAL
-	db 60, YANMA
-	db 58, XATU
-	db 60, PIDGEOT
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "BORIS@", TRAINERTYPE_MOVES
+	db 60, YANMA,      DETECT, SUPERSONIC, SONICBOOM, SCREECH
+	db 58, XATU,       PSYCHIC_M, WING_ATTACK, FUTURE_SIGHT, CONFUSE_RAY
+	db 60, PIDGEOT,    EXTREMESPEED, SKY_ATTACK, TAILWIND, MIRROR_MOVE
 	db -1 ; end
 	; HANK_V1
 	db "HANK@", TRAINERTYPE_NORMAL
@@ -1791,10 +1799,11 @@ LassGroup:
 	db -1 ; end
 
 	; LASS (7)
-	db "LAURA@", TRAINERTYPE_NORMAL
-	db 55, BELLOSSOM
-	db 55, PIDGEOT
-	db 55, POLITOED
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "LAURA@", TRAINERTYPE_MOVES
+	db 55, BELLOSSOM,  GIGA_DRAIN, MOONLIGHT, PETAL_DANCE, SOLARBEAM
+	db 55, PIDGEOT,    EXTREMESPEED, SKY_ATTACK, TAILWIND, MIRROR_MOVE
+	db 55, POLITOED,   ICE_BEAM, LIGHT_SCREEN, HYDRO_PUMP, SWAGGER
 	db -1 ; end
 
 	; LASS (8)
@@ -4342,11 +4351,12 @@ FisherGroup:
 	db 43, POLIWRATH
 	db -1 ; end
 	; SCOTT_V2
-	db "SCOTT@", TRAINERTYPE_NORMAL
-	db 45, TENTACRUEL
-	db 44, SEAKING
-	db 43, LANTURN
-	db 43, MANTINE
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "SCOTT@", TRAINERTYPE_MOVES
+	db 45, TENTACRUEL, BUBBLEBEAM, WRAP, BARRIER, SLUDGE_BOMB
+	db 44, SEAKING,    FURY_ATTACK, DRILL_PECK, MEGAHORN, HORN_DRILL
+	db 43, LANTURN,    SPARK, CONFUSE_RAY, THUNDERBOLT, TAKE_DOWN
+	db 43, MANTINE,    CONFUSE_RAY, WING_ATTACK, TAKE_DOWN, TAILWIND
 	db -1 ; end
 	; JONAH_V1
 	db "JONAH@", TRAINERTYPE_NORMAL
@@ -4387,9 +4397,10 @@ FisherGroup:
 	db 59, SEAKING
 	db -1 ; end
 	; MARTIN_V1
-	db "MARTIN@", TRAINERTYPE_NORMAL
-	db 58, MANTINE
-	db 60, OCTILLERY
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "MARTIN@", TRAINERTYPE_MOVES
+	db 58, MANTINE,    TAKE_DOWN, TAILWIND, MIRROR_COAT, HYDRO_PUMP
+	db 60, OCTILLERY,  FOCUS_ENERGY, ICE_BEAM, HYDRO_PUMP, HYPER_BEAM
 	db -1 ; end
 	; MARTIN_V2
 	db "MARTIN@", TRAINERTYPE_NORMAL
@@ -4706,10 +4717,11 @@ SwimmerMGroup:
 	db 59, GYARADOS
 	db -1 ; end
 	; SETH_V2
-	db "SETH@", TRAINERTYPE_NORMAL
-	db 59, QUAGSIRE
-	db 59, TENTACRUEL
-	db 59, MANTINE
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "SETH@", TRAINERTYPE_MOVES
+	db 59, QUAGSIRE,   EARTHQUAKE, RAIN_DANCE, MIST, HAZE
+	db 59, TENTACRUEL, BARRIER, SLUDGE_BOMB, SCREECH, HYDRO_PUMP
+	db 59, MANTINE,    TAKE_DOWN, TAILWIND, MIRROR_COAT, HYDRO_PUMP
 	db -1 ; end
 
 SwimmerFGroup:
@@ -4788,9 +4800,10 @@ SwimmerFGroup:
 	db -1 ; end
 
 	; SWIMMERF (14)
-	db "NICOLE@", TRAINERTYPE_NORMAL
-	db 60, MANTINE
-	db 63, LAPRAS
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "NICOLE@", TRAINERTYPE_MOVES
+	db 60, MANTINE,    TAKE_DOWN, TAILWIND, MIRROR_COAT, HYDRO_PUMP
+	db 63, LAPRAS,     ICE_BEAM, RAIN_DANCE, SAFEGUARD, HYDRO_PUMP
 	db -1 ; end
 
 	; SWIMMERF (15)
@@ -4949,9 +4962,10 @@ SwimmerFGroup:
 	db 63, DEWGONG
 	db -1 ; end
 	; NICOLE_V2
-	db "NICOLE@", TRAINERTYPE_NORMAL
-	db 60, MANTINE
-	db 63, VAPOREON
+	; fixed moves: Tailwind in place of Agility, so the rest of the set is as before
+	db "NICOLE@", TRAINERTYPE_MOVES
+	db 60, MANTINE,    TAKE_DOWN, TAILWIND, MIRROR_COAT, HYDRO_PUMP
+	db 63, VAPOREON,   AURORA_BEAM, ACID_ARMOR, HAZE, HYDRO_PUMP
 	db -1 ; end
 	; NIKKI_V1
 	db "NIKKI@", TRAINERTYPE_NORMAL

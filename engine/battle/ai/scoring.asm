@@ -387,6 +387,7 @@ AI_Smart_EffectHandlers:
 	dbw EFFECT_SOLARBEAM,        AI_Smart_Solarbeam
 	dbw EFFECT_THUNDER,          AI_Smart_Thunder
 	dbw EFFECT_FLY,              AI_Smart_Fly
+	dbw EFFECT_TAILWIND,         AI_Smart_Tailwind
 	db -1 ; end
 
 AI_Smart_Sleep:
@@ -2237,6 +2238,21 @@ AI_Smart_Safeguard:
 	inc [hl]
 	ret
 
+AI_Smart_Tailwind:
+; Encourage this move while the player moves first and the enemy has more
+; than half its HP; otherwise discourage it.
+	call AICompareSpeed
+	jr c, .discourage
+	call AICheckEnemyHalfHP
+	jr nc, .discourage
+	dec [hl]
+	dec [hl]
+	ret
+
+.discourage
+	inc [hl]
+	ret
+
 AI_Smart_Magnitude:
 AI_Smart_Earthquake:
 ; Greatly encourage this move if the player is underground and the enemy is faster.
@@ -2701,19 +2717,9 @@ AI_Smart_Thunder:
 	ret
 
 AICompareSpeed:
-; Return carry if enemy is faster than player.
-
-	push bc
-	ld a, [wEnemyMonSpeed + 1]
-	ld b, a
-	ld a, [wBattleMonSpeed + 1]
-	cp b
-	ld a, [wEnemyMonSpeed]
-	ld b, a
-	ld a, [wBattleMonSpeed]
-	sbc b
-	pop bc
-	ret
+; Return carry if enemy is faster than player, tailwinds included.
+; Preserves bc, de and hl.
+	jp CompareBattleSpeeds
 
 AICheckPlayerMaxHP:
 	push hl

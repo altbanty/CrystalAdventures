@@ -336,7 +336,7 @@ ItemAttributes:
 ; MIRAGE_MAIL
 	item_attribute 50, HELD_NONE, 0, CANT_SELECT, ITEM, ITEMMENU_NOUSE, ITEMMENU_NOUSE
 	assert_table_length NUM_ITEMS
-; TM01 - TM85. A TM that a shop tier sells (MartTier*TMs in
+; TM01 - TM86. A TM that a shop tier sells (MartTier*TMs in
 ; engine/events/overworld.asm) must cost that tier's counter price: T3 1000,
 ; T2 2000, T1 3000. The build fails there if a row here disagrees.
 ; TM01 - DynamicPunch (T2)
@@ -509,6 +509,8 @@ ItemAttributes:
 	item_attribute 1000, HELD_NONE, 0, CANT_SELECT, TM_HM, ITEMMENU_PARTY, ITEMMENU_NOUSE
 ; TM85 - Fake Tears (T3)
 	item_attribute 1000, HELD_NONE, 0, CANT_SELECT, TM_HM, ITEMMENU_PARTY, ITEMMENU_NOUSE
+; TM86 - Tailwind (T1)
+	item_attribute 3000, HELD_NONE, 0, CANT_SELECT, TM_HM, ITEMMENU_PARTY, ITEMMENU_NOUSE
 	assert_table_length NUM_ITEMS + NUM_TMS
 ; HM01 - HM07
 	item_attribute 0, HELD_NONE, 0, CANT_SELECT | CANT_TOSS, TM_HM, ITEMMENU_PARTY, ITEMMENU_NOUSE

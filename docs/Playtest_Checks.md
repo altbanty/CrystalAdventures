@@ -231,6 +231,38 @@ directly (5, then 10 or 100 on leaving home).
 - [ ] On a save from before v0.4 whose cap is above the new ladder (38, say),
       the next cap event no longer pulls it down.
 
+### The League pays prize money once (`LeaguePrizeOnce`, `engine/battle/read_trainer_party.asm`)
+Will, Koga, Bruno, Karen and Lance pay prize money only the first time each
+of their teams is beaten: once for the first League teams (any of the three
+variants) and once more for the rematch teams fought with 16 badges. A later
+win pays nothing and shows no "got ¥... for winning!" line. Before this, a run
+that beat one or two members and then lost paid 5,000-10,000 against a heal
+of about 6,500, every attempt.
+
+The four members are tracked in `wLeaguePrizePaid` (bits 0-3 first teams,
+bits 4-7 rematch teams), which took the last spare byte beside the team-roll
+bytes. Lance uses his story flags, which his script sets after the battle and
+nothing clears: `EVENT_BEAT_LANCE_FIRST_TIME` and `EVENT_ELITE_4_REMATCH`. A
+save from before this change starts with nothing marked, so each member pays
+once more; a save that has already beaten Lance gets no more from his first
+team.
+
+Healing itself is unchanged: 1 per HP, 2 per PP, 10 per status problem, and
+level x 25 for a fainted Pokemon, which covers everything for that Pokemon.
+After a whiteout the lead is revived to 1 HP and the rest stay fainted.
+
+- [ ] Beat Will for the first time: "got ¥5000 for winning!". Lose to Koga,
+      heal, and beat Will again: no money line, and the wallet is unchanged.
+- [ ] Carry on and beat Koga for the first time on that second run: he pays
+      ¥5200.
+- [ ] Hold an Amulet Coin for a first win: the prize doubles. It does nothing
+      on a later win.
+- [ ] Become Champion, then run the League again before 16 badges: nobody
+      pays, Lance included.
+- [ ] With 16 badges, the rematch teams (Lv 66-70) each pay once: Will, Koga
+      and Bruno ¥6800, Karen ¥6900, Lance ¥7000.
+- [ ] Gym leaders, the rival, Red and ordinary trainers still pay as before.
+
 ### Gym rewards (`engine/events/gym_tms.asm`, `GymTMPools`, `KantoGymRewardPools`)
 Every gym gives one of four rewards, fixed per save: three TMs or the held
 item for its type. Johto saves that have already rolled keep their TM. Kanto
@@ -308,8 +340,9 @@ sprite, so the Gold/Silver rule does not change how it looks.
 Fake Tears is a new move: Dark, 100% accurate, 20 PP, sharply lowers the
 foe's Special Defense. It uses an effect the engine already had but no move
 used. Bonsly knows it from Lv 1, Teddiursa learns it at Lv 12, and Ursaring
-has it in its Lv 1 list. Its animation reuses Water Gun's drops. Move ids 253
-and 254 are still unused. TM85 teaches it (see the next section).
+has it in its Lv 1 list. Its animation reuses Water Gun's drops. Move id 253
+is Tailwind now and 254 is still unused. TM85 teaches it (see the next
+section).
 
 - [ ] Use Fake Tears in battle: drops arc from the user to the foe, then
       "SPCL.DEF sharply fell!". A special move should then hit harder.
@@ -330,8 +363,9 @@ saved data, but it now holds a count for each of 90 TMs followed by one byte
 of HM flags; before, the last seven bytes were a count for each HM. A save
 from an older build is repacked the first time it is loaded
 (`UpgradeTMHMPocket` in `engine/menus/save.asm`, marked by
-`EVENT_TMHM_POCKET_HAS_HM_FLAGS`). TM86 to TM90 have a slot but no item yet.
-The HMs moved up one item id (HM01 is now 244). Each species' TM list grew
+`EVENT_TMHM_POCKET_HAS_HM_FLAGS`). TM86 is Tailwind (see its section); TM87
+to TM90 have a slot but no item yet. The HMs moved up one item id for each
+new TM (HM01 is now 245). Each species' TM list grew
 from 12 to 16 bytes by using four bytes that were never read.
 
 Where TM85 comes from:
@@ -478,3 +512,58 @@ into Bonsly. It has one front sprite. Art credits: `docs/Sprite_Credits.md`.
       sent with a stand-in and rebuilt on the other side. This was tested by
       simulating the transfer, never over a real link, and both players need
       this build.
+
+### Tailwind, move 253 and TM86 (`engine/battle/tailwind.asm`)
+
+Flying, 15 PP. The user's side moves as if its Speed were doubled for four
+turns, counting the turn it is used, and it stays when the user switches out.
+Learned by level by Butterfree (30), Pidgey (41), Pidgeotto (47), Pidgeot (50),
+Xatu (27), Mantine (43), Murkrow (50), Suicune (57) and Articuno (64); Crobat
+has it as a level 1 move for the Move Reminder; egg move for Aerodactyl, Ledyba
+and Mantine.
+
+TM86 is a Tier 1 TM (3,000 at a counter, 10,000 as a town shop's one-time TM).
+A save can roll it as Blackthorn Mart's TM or as the sixth TM at the Goldenrod
+5F counter (1 in 18 each, only for saves that have not rolled those yet), and
+it is one of five items in the northernmost item ball on Route 45 and in the
+western of the two item balls on Route 27, east of Tohjo Falls. 42 species can use it.
+
+Trainer Pokemon with default moves pick up Tailwind at these levels too.
+Fourteen parties have fixed moves instead, so that Tailwind took the place of
+Agility (Teleport on the Xatu) and not of an attack: every Pidgeot at Lv 55 or
+above (Youngster Warren; Bird Keepers Hank, Vance, Bret, Roy, Bob, Boris; Lass
+Laura) knows ExtremeSpeed, Sky Attack, Tailwind, Mirror Move; the Mantine at
+Lv 58 to 60 (Fisher Martin, Swimmer Seth, Swimmer Nicole) know Take Down,
+Tailwind, Mirror Coat, Hydro Pump; Fisher Scott's Lv 43 Mantine knows Confuse
+Ray, Wing Attack, Take Down, Tailwind; Schoolboy Alan's Lv 30 Xatu knows Night
+Shade, Psybeam, Tailwind, Recover. Their team mates' moves are written out as
+they were.
+
+- [ ] Use it with a slower Pokemon: "A tailwind blew from behind your team!",
+      then you move first for the next three turns, then "Your team's
+      tailwind petered out!" at the end of the fourth.
+- [ ] Use it again while it blows: "But it failed!".
+- [ ] Switch out after using it: the replacement still moves first.
+- [ ] A paralysed Pokemon under a tailwind should be at half speed, not a
+      quarter.
+- [ ] Fight a trainer whose Pokemon has it by default (a Bird Keeper with a
+      Pidgeot or Murkrow at Lv 50 or above, or a Swimmer with a Mantine at
+      Lv 58 or above, on the Kanto routes): the foe's version of both
+      messages shows, and it does not use the move again while its own
+      tailwind is up.
+- [ ] Fight Bird Keeper Bob on Route 18: his Pidgeot uses ExtremeSpeed and
+      Sky Attack as well as Tailwind, and never Agility.
+- [ ] Level a Pidgeot to 50, a Xatu to 27 or a Mantine to 43 and take the
+      move when offered.
+- [ ] Take a Crobat to the Move Reminder: Tailwind is on the list.
+- [ ] Pick up the two item balls (Route 45, the first one south of
+      Blackthorn; Route 27, east of Tohjo Falls, the western of the two
+      there) on a few saves: about one save in five gets
+      "TM86" from each.
+- [ ] Teach TM86 from the pack: ABLE for a bird such as Pidgey or Skarmory,
+      NOT ABLE for Bulbasaur.
+- [ ] Breed a Ledyba from a Butterfree father that knows Tailwind, or an
+      Aerodactyl from a Pidgeot father: the baby hatches knowing it.
+- [ ] Not run in the emulator: learning it on level-up, the Move Reminder,
+      breeding, a trainer choosing it through the real AI, and Metronome
+      calling it.

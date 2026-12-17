@@ -75,7 +75,7 @@ MART_TM_INDEX_MASK EQU %00111111
 MART_TM_BOUGHT_F   EQU 7
 NUM_MART_TIER3_TMS EQU 35
 NUM_MART_TIER2_TMS EQU 28
-NUM_MART_TIER1_TMS EQU 17
+NUM_MART_TIER1_TMS EQU 18
 
 ; What a shop charges for a TM of each tier. Shops read the item's own price,
 ; so mart_tier_tms checks every TM it lists against data/items/attributes.asm.

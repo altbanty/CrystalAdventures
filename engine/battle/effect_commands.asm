@@ -6560,6 +6560,8 @@ INCLUDE "engine/battle/move_effects/frustration.asm"
 
 INCLUDE "engine/battle/move_effects/safeguard.asm"
 
+INCLUDE "engine/battle/move_effects/tailwind.asm"
+
 SafeCheckSafeguard:
 	push hl
 	ld hl, wEnemyScreens

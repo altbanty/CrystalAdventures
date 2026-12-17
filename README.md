@@ -25,6 +25,8 @@ Pokemon Centers charge for their services:
 
 The cost is shown before you commit. Budget wisely — running low on money with a battered team is a real danger.
 
+The Elite Four and the Champion pay prize money only the first time you beat each of their teams, so a failed League run costs you a heal instead of turning a profit.
+
 ### Randomized Starters
 Three starters are randomly selected from a pool of eight: Chikorita, Totodile, Cyndaquil, Aipom, Sudowoodo, Smeargle, Swinub, and Mareep. Each starts at level 5 holding a Berry.
 

@@ -424,6 +424,75 @@ ComputeTrainerReward:
 	ld [hl], a
 	ret
 
+LeaguePrizeOnce::
+; The Elite Four and the Champion pay prize money only the first time each of
+; their teams is beaten: once for the first League teams and once more for
+; the rematch teams (trainer id 2, fought with all 16 badges).  Without this,
+; beating one or two of them and then losing paid more than healing the
+; party cost, every attempt.
+; A team that has paid before gets wBattleReward set to 0, which
+; WinTrainerBattle.give_money treats as "nothing to pay".
+	ld a, [wOtherTrainerClass]
+	cp CHAMPION
+	jr z, .champion
+	ld c, a
+	ld hl, .Members
+	ld b, 1 << 0
+.find
+	ld a, [hli]
+	and a
+	ret z ; not a League trainer: pay as usual
+	cp c
+	jr z, .member
+	sla b
+	jr .find
+
+.member
+; b = this member's bit for the first team; the rematch team's is 4 higher
+	ld a, [wOtherTrainerID]
+	cp LEAGUE_REMATCH_TRAINER_ID
+	jr nz, .got_bit
+	swap b
+.got_bit
+	ld hl, wLeaguePrizePaid
+	ld a, [hl]
+	and b
+	jr nz, .no_prize
+	ld a, [hl]
+	or b
+	ld [hl], a
+	ret
+
+.champion
+; Lance's story flags already say this, and his script sets them after the
+; battle: EVENT_BEAT_LANCE_FIRST_TIME after any win, EVENT_ELITE_4_REMATCH
+; after a win with 16 badges.  Neither is ever cleared.
+	ld de, EVENT_BEAT_LANCE_FIRST_TIME
+	ld a, [wOtherTrainerID]
+	cp LEAGUE_REMATCH_TRAINER_ID
+	jr nz, .check
+	ld de, EVENT_ELITE_4_REMATCH
+.check
+	ld b, CHECK_FLAG
+	call EventFlagAction
+	ld a, c
+	and a
+	ret z
+.no_prize
+	xor a
+	ld hl, wBattleReward
+	ld [hli], a
+	ld [hli], a
+	ld [hl], a
+	ret
+
+.Members:
+; in the bit order of wLeaguePrizePaid
+	db WILL, KOGA, BRUNO, KAREN
+	db 0 ; end
+
+LEAGUE_REMATCH_TRAINER_ID EQU 2 ; "loadtrainer WILL, 2" and so on in the League rooms
+
 Battle_GetTrainerName::
 	ld a, [wInBattleTowerBattle]
 	bit 0, a
